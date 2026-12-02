@@ -99,6 +99,12 @@ h2{font-size:.78rem;font-weight:600;font-family:var(--f-body);text-transform:upp
 .pk-special{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--bday-soft);cursor:pointer;margin-bottom:6px}
 .pk-special input{width:22px;height:22px;accent-color:var(--bday);flex:none}
 .pk-special .nm{font-weight:700}
+/* daydreams: soft, airy cards set apart from the task-like lists */
+.dreams{display:grid;gap:10px}
+.dream{display:flex;flex-direction:column;gap:6px;width:100%;text-align:left;padding:14px 16px;border-radius:18px;
+  background:linear-gradient(135deg,var(--bday-soft),var(--accent-soft));min-width:0}
+.dream .v{font-size:1.02rem;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;font-style:italic}
+.dream .d{font-size:.78rem;color:var(--muted)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;min-height:24px;align-items:center}
 .chip{display:inline-flex;align-items:center;gap:6px;padding:6px 4px 6px 12px;border-radius:99px;background:var(--accent-soft);color:var(--ink);max-width:100%}
 .chip .cn{font-weight:700;overflow-wrap:anywhere}
@@ -247,6 +253,7 @@ function norm(d){
   if(d&&Array.isArray(d.people))o.people=d.people.map(p=>({id:String(p.id),name:String(p.name||''),groupId:p.groupId?String(p.groupId):'',birthday:String(p.birthday||''),lastTalk:String(p.lastTalk||''),lastNote:String(p.lastNote||''),dates:arr(p.dates),special:!!p.special,topics:topicsOf(p.topics),fields:arr(p.fields),questions:arr(p.questions)}));
   o.meetings=Array.isArray(d&&d.meetings)?d.meetings.filter(m=>m&&typeof m==='object').map(m=>({id:String(m.id||uid()),date:String(m.date||''),time:String(m.time||''),title:String(m.title||''),place:String(m.place||''),notes:String(m.notes||''),personIds:Array.isArray(m.personIds)?m.personIds.map(String):[]})):[];
   o.stories=Array.isArray(d&&d.stories)?d.stories.filter(s=>s&&typeof s==='object').map(s=>({id:String(s.id||uid()),date:String(s.date||''),text:String(s.text||''),for:String(s.for||''),told:!!s.told})):[];
+  o.dreams=Array.isArray(d&&d.dreams)?d.dreams.filter(x=>x&&typeof x==='object').map(x=>({id:String(x.id||uid()),date:String(x.date||''),text:String(x.text||'')})):[];
   return o;
 }
 S=norm(null);
@@ -340,7 +347,7 @@ function render(){
   if(view.name==='meeting'&&!mtg(view.id))view={name:'calendar'};
   app.innerHTML=view.name==='group'?groupView(grp(view.id)):view.name==='person'?personView(per(view.id))
     :view.name==='topic'?topicView(findTopic(view.id)):view.name==='cheat'?cheatView(per(view.id))
-    :view.name==='stories'?storiesView():view.name==='calendar'?calendarView():view.name==='meeting'?meetingView(mtg(view.id)):homeView();
+    :view.name==='stories'?storiesView():view.name==='dreams'?dreamsView():view.name==='calendar'?calendarView():view.name==='meeting'?meetingView(mtg(view.id)):homeView();
 }
 function homeView(){
   const t=today();
@@ -366,6 +373,9 @@ function homeView(){
     h+=`<section class="sec"><div class="sec-head"><h2>Was ich erzählen kann</h2><div style="display:flex;gap:6px">${S.stories.length?`<button class="btn ghost" data-act="open-stories">Alle</button>`:''}<button class="btn" data-act="add-story">${I.plus}Erlebnis</button></div></div>
     ${open.length?`<div class="list">${open.slice(0,5).map(storyItem).join('')}${open.length>5?`<button class="row" data-act="open-stories" style="justify-content:center;color:var(--accent);font-weight:600">${open.length-5} weitere anzeigen</button>`:''}</div>`
       :`<div class="empty">Notiere kurz, was dir passiert ist – ein Erlebnis, eine Neuigkeit, eine Anekdote. Beim nächsten Treffen hast du so gleich etwas zu erzählen.</div>`}</section>`;
+    const dr=dreamsSorted();
+    h+=`<section class="sec"><div class="sec-head"><h2>Tagträume</h2><div style="display:flex;gap:6px">${dr.length>3?`<button class="btn ghost" data-act="open-dreams">Alle (${dr.length})</button>`:''}<button class="btn" data-act="add-dream">${I.plus}Tagtraum</button></div></div>
+    ${dr.length?`<div class="dreams">${dr.slice(0,3).map(dreamItem).join('')}</div>`:`<div class="empty">Ein Ort nur für dich: Sammle hier deine Tagträume, Wünsche und Ideen.</div>`}</section>`;
   }
   if(!query){
     const st=S.smalltalk.map((t,i)=>({t,i})).filter(x=>x.t.trim());
@@ -412,7 +422,7 @@ function homeView(){
 }
 function hasData(){
   return S.people.some(p=>!p.special||p.questions.length||p.topics.length||p.fields.length||p.dates.length||p.lastNote||p.birthday)
-    ||S.groups.some(g=>g.questions.length||g.fields.length)||S.smalltalk.some(t=>t.trim())||S.meetings.length>0||S.stories.length>0;
+    ||S.groups.some(g=>g.questions.length||g.fields.length)||S.smalltalk.some(t=>t.trim())||S.meetings.length>0||S.stories.length>0||S.dreams.length>0;
 }
 function backupAgeDays(){const t=Date.parse(S.lastBackup);return isNaN(t)?null:Math.max(0,Math.floor((Date.now()-t)/864e5))}
 function bdayCard(p,n){
@@ -533,7 +543,7 @@ function cheatView(p){
   if(p.fields.length)b+=`<div class="cblock"><h2>Gut zu wissen</h2>${p.fields.map(f=>`<div class="kv" style="padding:8px 0"><span class="k">${esc(f.label)}</span><span class="v">${esc(f.value)}</span></div>`).join('')}</div>`;
   if(gf.length)b+=`<div class="cblock"><h2>Aus der Gruppe ${esc(g.name)}</h2>${gf.map(q=>cq('group',g.id,q)).join('')}</div>`;
   const st=S.smalltalk.filter(t=>t.trim());
-  const ss=storiesFor([p]);
+  const ss=storiesFor();
   if(ss.length)b+=`<div class="cblock"><h2>Das kannst du erzählen</h2>${ss.map(s=>`<div class="cq"><button class="ib chk" data-act="story-told" data-id="${esc(s.id)}" aria-label="Als erzählt markieren">${I.chk}</button><span class="txt" style="font-weight:500">${esc(s.text)}</span></div>`).join('')}</div>`;
   if(st.length)b+=`<div class="cblock"><h2>Small Talk</h2>${st.map(t=>`<div class="cq"><span class="txt" style="font-weight:500">${esc(t)}</span></div>`).join('')}</div>`;
   if(!b)b=`<div class="empty">Für ${esc(p.name)} ist noch nichts vorbereitet. Lege Fragen, Infos oder eine Notiz zum letzten Gespräch an.</div>`;
@@ -542,14 +552,10 @@ function cheatView(p){
 }
 
 /* ---------- things I can tell ---------- */
-function storyForLabel(s){
-  if(s.for.startsWith('p:')){const p=per(s.for.slice(2));return p?'Für '+p.name:'Für alle'}
-  if(s.for.startsWith('g:')){const g=grp(s.for.slice(2));return g?'Für '+g.name:'Für alle'}
-  return 'Für alle';
-}
-const storiesFor=ps=>S.stories.filter(s=>!s.told&&(!s.for||ps.some(p=>s.for==='p:'+p.id||(p.groupId&&s.for==='g:'+p.groupId)))).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+/* stories stand on their own: no link to people or groups */
+const storiesFor=()=>S.stories.filter(s=>!s.told).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
 const storyItem=s=>`<div class="q ${s.told?'asked':''}"><button class="ib chk ${s.told?'on':''}" data-act="story-told" data-id="${esc(s.id)}" aria-label="${s.told?'Als nicht erzählt markieren':'Als erzählt markieren'}">${s.told?I.chkOn:I.chk}</button>
-  <button class="txt" style="text-align:left" data-act="edit-story" data-id="${esc(s.id)}">${esc(s.text)}<span class="from">${esc([s.date?fmtShort(s.date):'',storyForLabel(s)].filter(Boolean).join(' · '))}</span></button></div>`;
+  <button class="txt" style="text-align:left" data-act="edit-story" data-id="${esc(s.id)}">${esc(s.text)}${s.date?`<span class="from">${esc(fmtShort(s.date))}</span>`:''}</button></div>`;
 function storiesView(){
   const all=S.stories.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)));
   const open=all.filter(s=>!s.told), told=all.filter(s=>s.told);
@@ -558,25 +564,31 @@ function storiesView(){
   <section class="sec"><h2>Noch nicht erzählt (${open.length})</h2>${open.length?`<div class="list">${open.map(storyItem).join('')}</div>`:`<div class="empty">Alles erzählt. Tippe auf „Erlebnis“, um etwas Neues festzuhalten.</div>`}</section>
   ${told.length?`<section class="sec"><h2>Schon erzählt (${told.length})</h2><div class="list">${told.map(storyItem).join('')}</div></section>`:''}`;
 }
-function storyTargetOptions(cur){
-  const opt=(v,t)=>`<option value="${esc(v)}" ${v===cur?'selected':''}>${esc(t)}</option>`;
-  let o=opt('','Für alle');
-  S.people.filter(p=>p.special).forEach(p=>{o+=opt('p:'+p.id,p.name)});
-  if(S.groups.length)o+=`<optgroup label="Ganze Gruppe">${S.groups.map(g=>opt('g:'+g.id,g.name)).join('')}</optgroup>`;
-  S.groups.forEach(g=>{const ps=S.people.filter(p=>p.groupId===g.id).sort((a,b)=>a.name.localeCompare(b.name));if(ps.length)o+=`<optgroup label="${esc(g.name)}">${ps.map(p=>opt('p:'+p.id,p.name)).join('')}</optgroup>`});
-  const loose=S.people.filter(p=>!p.special&&!grp(p.groupId));
-  if(loose.length)o+=`<optgroup label="Ohne Gruppe">${loose.map(p=>opt('p:'+p.id,p.name)).join('')}</optgroup>`;
-  return o;
-}
 function sheetStory(s){
   openSheet(s?'Erlebnis bearbeiten':'Was ist dir passiert?',
-    fld('f-st-t','Kurz notiert – was kannst du erzählen?',s?s.text:'','textarea')
-    +`<div class="two">${fld('f-st-d','Wann?',s?s.date:todayIso(),'date')}<div class="fld"><label for="f-st-f">Passt zu</label><select id="f-st-f">${storyTargetOptions(s?s.for:'')}</select></div></div>`,()=>{
+    fld('f-st-t','Kurz notiert – was kannst du erzählen?',s?s.text:'','textarea')+fld('f-st-d','Wann?',s?s.date:todayIso(),'date'),()=>{
     const text=val('f-st-t');if(!text)return toast('Bitte kurz notieren, was passiert ist.');
-    const d={text,date:val('f-st-d'),for:val('f-st-f')};
+    const d={text,date:val('f-st-d'),for:''};
     if(s)Object.assign(s,d);else S.stories.push({id:uid(),told:false,...d});
     return true;
-  },s?()=>{S.stories=S.stories.filter(x=>x!==s)}:null,'Erlebnisse „für alle“ erscheinen bei jedem Treffen und Spickzettel, sonst nur bei der gewählten Person oder Gruppe.');
+  },s?()=>{S.stories=S.stories.filter(x=>x!==s)}:null);
+}
+
+/* ---------- daydreams: a private collection, no link to anything else ---------- */
+const dreamItem=d=>`<button class="dream" data-act="edit-dream" data-id="${esc(d.id)}"><span class="v">${esc(d.text)}</span>${d.date?`<span class="d">${esc(fmtShort(d.date))}</span>`:''}</button>`;
+const dreamsSorted=()=>S.dreams.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+function dreamsView(){
+  const all=dreamsSorted();
+  return `<button class="back" data-act="home">${I.back}Start</button>
+  <header class="title-row"><h1>Tagträume</h1><button class="btn solid" data-act="add-dream">${I.plus}Tagtraum</button></header>
+  ${all.length?`<div class="dreams">${all.map(dreamItem).join('')}</div>`:`<div class="empty">Noch keine Tagträume. Halte hier fest, wovon du träumst – Orte, Pläne, Ideen, alles ohne Bezug zu anderen.</div>`}`;
+}
+function sheetDream(d){
+  openSheet(d?'Tagtraum bearbeiten':'Neuer Tagtraum',fld('f-dr-t','Wovon träumst du?',d?d.text:'','textarea')+fld('f-dr-d','Datum',d?d.date:todayIso(),'date'),()=>{
+    const text=val('f-dr-t');if(!text)return toast('Bitte etwas eintragen.');
+    if(d){d.text=text;d.date=val('f-dr-d')}else S.dreams.push({id:uid(),text,date:val('f-dr-d')});
+    return true;
+  },d?()=>{S.dreams=S.dreams.filter(x=>x!==d)}:null);
 }
 
 /* ---------- calendar and meetings ---------- */
@@ -658,7 +670,7 @@ function meetingView(m){
   <button class="btn" data-act="edit-meeting" data-id="${esc(m.id)}" aria-label="Treffen bearbeiten">${I.edit}</button></header>
   ${ps.length?`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn solid" data-act="prep-q" data-id="${esc(m.id)}">${I.plus}Frage vorbereiten</button><button class="btn" data-act="edit-meeting" data-id="${esc(m.id)}">${I.plus}Person</button></div>${ps.map(p=>personPrep(m,p)).join('')}`
     :`<div class="empty">Noch niemand dabei.<div style="margin-top:10px"><button class="btn solid" data-act="edit-meeting" data-id="${esc(m.id)}">${I.plus}Personen hinzufügen</button></div></div>`}
-  ${(()=>{const ss=storiesFor(ps);return ss.length?`<section class="sec"><h2>Was du erzählen kannst</h2><div class="list">${ss.map(storyItem).join('')}</div></section>`:''})()}
+  ${(()=>{const ss=storiesFor();return ss.length?`<section class="sec"><h2>Was du erzählen kannst</h2><div class="list">${ss.map(storyItem).join('')}</div></section>`:''})()}
   <section class="sec"><h2>Notizen zum Treffen</h2>
   <button class="last" data-act="meeting-notes" data-id="${esc(m.id)}">${m.notes?`<span class="v">${esc(m.notes)}</span>`:`<span class="d">Tippe hier und halte nach dem Treffen fest, worüber ihr gesprochen habt.</span>`}</button>
   ${m.notes&&ps.length?`<div><button class="btn" data-act="meeting-to-last" data-id="${esc(m.id)}">Als „Letztes Gespräch“ bei ${ps.length===1?esc(ps[0].name):'allen '+ps.length+' Personen'} speichern</button></div>`:''}</section>`;
@@ -938,6 +950,9 @@ document.addEventListener('click',ev=>{
     case 'edit-story':{const s=S.stories.find(x=>x.id===id);if(s)sheetStory(s);break}
     case 'story-told':{const s=S.stories.find(x=>x.id===id);if(!s)break;s.told=!s.told;commit();if(s.told)toast('Als erzählt markiert.');break}
     case 'open-stories':view={name:'stories'};render();scrollTo(0,0);break;
+    case 'add-dream':sheetDream(null);break;
+    case 'edit-dream':{const d=S.dreams.find(x=>x.id===id);if(d)sheetDream(d);break}
+    case 'open-dreams':view={name:'dreams'};render();scrollTo(0,0);break;
     case 'cal-add-person':sheetPerson(null,S.groups.length?S.groups[0].id:'',true);break;
     case 'mtg-new-cancel':document.getElementById('newp').hidden=true;break;
     case 'mtg-toggle':{const i=mtgSel.indexOf(id);if(i<0)mtgSel.push(id);else mtgSel.splice(i,1);drawParts();break}
