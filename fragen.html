@@ -89,6 +89,16 @@ h2{font-size:.78rem;font-weight:600;font-family:var(--f-body);text-transform:upp
 .pk-special{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--bday-soft);cursor:pointer;margin-bottom:6px}
 .pk-special input{width:22px;height:22px;accent-color:var(--bday);flex:none}
 .pk-special .nm{font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px;min-height:24px;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 4px 6px 12px;border-radius:99px;background:var(--accent-soft);color:var(--ink);max-width:100%}
+.chip .cn{font-weight:700;overflow-wrap:anywhere}
+.chip .cg{font-size:.75rem;color:var(--muted)}
+.chip .cx{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:1.1rem;line-height:1;color:var(--accent)}
+.kathi-tg{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border-radius:12px;background:var(--surface);border:1.5px dashed var(--bday);text-align:left;color:var(--ink)}
+.kathi-tg .nm{font-weight:700;flex:1;min-width:0}
+.kathi-tg .tg{font-size:.8rem;font-weight:700;padding:4px 10px;border-radius:99px;background:var(--bg);color:var(--muted)}
+.kathi-tg.on{background:var(--bday-soft);border-style:solid}
+.kathi-tg.on .tg{background:var(--bday);color:var(--surface)}
 .newp{display:flex;flex-direction:column;gap:10px;padding:12px;border:1px dashed var(--line);border-radius:12px}
 .pk input{width:20px;height:20px;accent-color:var(--accent);flex:none}
 .pk .nm{font-weight:600;min-width:0;overflow-wrap:anywhere} .pk .s{margin-left:auto;color:var(--muted);font-size:.82rem}
@@ -547,7 +557,7 @@ function calendarView(){
   const dayM=meetingsOn(calSel), dayE=eventsOn(calSel);
   const upcoming=S.meetings.filter(m=>(daysUntil(m.date)??-1)>=0).sort(byDate);
   return `<button class="back" data-act="home">${I.back}Start</button>
-  <header class="title-row"><h1>Kalender</h1><button class="btn solid" data-act="add-meeting">${I.plus}Treffen</button></header>
+  <header class="title-row"><h1>Kalender</h1><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button class="btn" data-act="cal-add-person">${I.plus}Person</button><button class="btn solid" data-act="add-meeting">${I.plus}Treffen</button></div></header>
   <div class="cal"><div class="cal-head"><button class="ib" data-act="cal-prev" aria-label="Vorheriger Monat">${I.back}</button>
   <button class="cal-title" data-act="cal-today">${esc(MONTHS[mo])} ${y}</button>
   <button class="ib" data-act="cal-next" aria-label="Nächster Monat" style="transform:scaleX(-1)">${I.back}</button></div>
@@ -589,8 +599,8 @@ function meetingView(m){
   <div class="sub"><span>${esc(longDate(m.date))}${m.time?' · '+esc(m.time)+' Uhr':''}</span>${m.place?`<span>${esc(m.place)}</span>`:''}
   ${dd===null?'':`<span class="pill ${dd===0?'due':''}">${dd===0?'heute':dd>0?'in '+dd+(dd===1?' Tag':' Tagen'):'vorbei'}</span>`}</div></div>
   <button class="btn" data-act="edit-meeting" data-id="${esc(m.id)}" aria-label="Treffen bearbeiten">${I.edit}</button></header>
-  ${ps.length?`<div><button class="btn solid" data-act="prep-q" data-id="${esc(m.id)}">${I.plus}Frage vorbereiten</button></div>${ps.map(p=>personPrep(m,p)).join('')}`
-    :`<div class="empty">Noch niemand dabei. Tippe auf den Stift und wähle die Personen aus.</div>`}
+  ${ps.length?`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn solid" data-act="prep-q" data-id="${esc(m.id)}">${I.plus}Frage vorbereiten</button><button class="btn" data-act="edit-meeting" data-id="${esc(m.id)}">${I.plus}Person</button></div>${ps.map(p=>personPrep(m,p)).join('')}`
+    :`<div class="empty">Noch niemand dabei.<div style="margin-top:10px"><button class="btn solid" data-act="edit-meeting" data-id="${esc(m.id)}">${I.plus}Personen hinzufügen</button></div></div>`}
   <section class="sec"><h2>Notizen zum Treffen</h2>
   <button class="last" data-act="meeting-notes" data-id="${esc(m.id)}">${m.notes?`<span class="v">${esc(m.notes)}</span>`:`<span class="d">Tippe hier und halte nach dem Treffen fest, worüber ihr gesprochen habt.</span>`}</button>
   ${m.notes&&ps.length?`<div><button class="btn" data-act="meeting-to-last" data-id="${esc(m.id)}">Als „Letztes Gespräch“ bei ${ps.length===1?esc(ps[0].name):'allen '+ps.length+' Personen'} speichern</button></div>`:''}</section>`;
@@ -631,13 +641,14 @@ function sheetGroup(g){
   },g?()=>{S.people.forEach(p=>{if(p.groupId===g.id)p.groupId=''});S.groups=S.groups.filter(x=>x!==g);view={name:'home'}}:null,
   g?'Beim Löschen bleiben die Personen erhalten und stehen dann unter „Ohne Gruppe“.':'');
 }
-function sheetPerson(p,groupId){
+function sheetPerson(p,groupId,stay){
   openSheet(p?'Person bearbeiten':'Neue Person',
     fld('f-name','Name',p?p.name:'')+fld('f-bday','Geburtstag (optional)',p?p.birthday:'','date')+(p&&p.special?'':groupSelect(p?p.groupId:groupId)),()=>{
     const name=val('f-name');if(!name)return toast('Bitte einen Namen eingeben.');
     const b=val('f-bday'), gid=val('f-grp');
     if(p){p.name=name;p.birthday=b;p.groupId=gid}
-    else{const np=norm({people:[{id:uid(),name,birthday:b,groupId:gid}]}).people[0];S.people.push(np);view={name:'person',id:np.id}}
+    else{const np=norm({people:[{id:uid(),name,birthday:b,groupId:gid}]}).people[0];S.people.push(np);
+      if(stay)setTimeout(()=>toast(name+' in '+(((grp(gid)||{}).name)||'„Ohne Gruppe“')+' angelegt.'),0);else view={name:'person',id:np.id}}
     return true;
   },p?()=>{S.people=S.people.filter(x=>x!==p);view=p.groupId&&grp(p.groupId)?{name:'group',id:p.groupId}:{name:'home'}}:null,
   'Ohne Jahr bekannt? Wähle irgendein Jahr – dann wird nur das Alter falsch angezeigt.');
@@ -690,40 +701,51 @@ function sheetNote(t,nid){
   },n?()=>{t.notes=t.notes.filter(x=>x!==n)}:null);
 }
 let pendingNew=new Map(); /* people typed into the meeting sheet, created only when the meeting is saved */
+let mtgSel=[]; /* ids of people chosen in the open meeting sheet (existing ids or pending keys) */
+const selName=k=>{const n=pendingNew.get(k);if(n)return {name:n.name,group:(((grp(n.groupId)||{}).name)||'Ohne Gruppe')+' · neu'};const p=per(k);return p?{name:p.name,group:p.special?'':(((grp(p.groupId)||{}).name)||'Ohne Gruppe')}:null};
+function partOptions(){
+  const free=p=>!p.special&&!mtgSel.includes(p.id);
+  const byName=(a,b)=>a.name.localeCompare(b.name);
+  let o='<option value="">Person auswählen …</option>';
+  S.groups.forEach(g=>{const ps=S.people.filter(p=>p.groupId===g.id&&free(p)).sort(byName);if(ps.length)o+=`<optgroup label="${esc(g.name)}">${ps.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</optgroup>`});
+  const loose=S.people.filter(p=>!grp(p.groupId)&&free(p)).sort(byName);
+  if(loose.length)o+=`<optgroup label="Ohne Gruppe">${loose.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</optgroup>`;
+  return o+'<option value="__new">+ Neue Person anlegen …</option>';
+}
+function drawParts(){
+  const box=document.getElementById('chips');if(!box)return;
+  const others=mtgSel.filter(k=>!(per(k)||{}).special);
+  box.innerHTML=others.length?others.map(k=>{const n=selName(k);return n?`<span class="chip"><span class="cn">${esc(n.name)}</span><span class="cg">${esc(n.group)}</span><button type="button" class="cx" data-act="mtg-remove" data-id="${esc(k)}" aria-label="${esc(n.name)} entfernen">×</button></span>`:''}).join('')
+    :'<span class="hint">Noch niemand ausgewählt.</span>';
+  document.querySelectorAll('[data-act="mtg-toggle"]').forEach(b=>{const on=mtgSel.includes(b.dataset.id);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.querySelector('.tg').textContent=on?'Dabei':'Nicht dabei'});
+  const s=document.getElementById('f-padd');if(s)s.innerHTML=partOptions();
+}
 function addPendingPerson(){
   const name=val('f-npn');if(!name)return toast('Bitte einen Namen eingeben.');
-  const groupId=val('f-npg'), key='new-'+uid();
-  pendingNew.set(key,{name,groupId});
-  const list=document.getElementById('pick-list');
-  const empty=list.querySelector('.pk-empty');if(empty)empty.remove();
-  const row=document.createElement('label');row.className='pk new';
-  const cb=document.createElement('input');cb.type='checkbox';cb.name='f-pp';cb.value=key;cb.checked=true;
-  const nm=document.createElement('span');nm.className='nm';nm.textContent=name;
-  const s=document.createElement('span');s.className='s';s.textContent='Neu · '+(((grp(groupId)||{}).name)||'Ohne Gruppe');
-  row.append(cb,nm,s);list.prepend(row);
-  document.getElementById('f-npn').value='';document.getElementById('f-npn').focus();
+  const key='new-'+uid();
+  pendingNew.set(key,{name,groupId:val('f-npg')});mtgSel.push(key);
+  document.getElementById('f-npn').value='';document.getElementById('newp').hidden=true;
+  drawParts();
 }
 function sheetMeeting(m,presetDate,presetPerson){
-  const sel=new Set(m?m.personIds:(presetPerson?[presetPerson]:[]));
-  const gname=p=>p.special?'':((grp(p.groupId)||{}).name||'Ohne Gruppe');
   pendingNew=new Map();
+  mtgSel=(m?m.personIds:(presetPerson?[presetPerson]:[])).filter(id=>per(id));
   const special=S.people.filter(p=>p.special);
-  const others=S.people.filter(p=>!p.special).sort((a,b)=>gname(a).localeCompare(gname(b))||a.name.localeCompare(b.name));
-  const list=`<div class="fld"><label>Wer ist dabei?</label>
-    ${special.map(p=>`<label class="pk-special"><input type="checkbox" name="f-pp" value="${esc(p.id)}" ${sel.has(p.id)?'checked':''}><span class="avatar k">${esc(initials(p.name))}</span><span class="nm">${esc(p.name)} ist dabei</span></label>`).join('')}
-    <div class="pick-list" id="pick-list">${others.map(p=>`<label class="pk"><input type="checkbox" name="f-pp" value="${esc(p.id)}" ${sel.has(p.id)?'checked':''}><span class="nm">${esc(p.name)}</span><span class="s">${esc(gname(p))}</span></label>`).join('')}
-    ${others.length?'':'<div class="pk-empty hint">Noch keine weiteren Personen. Lege unten eine neue an.</div>'}</div></div>
-    <div class="newp"><div class="sublbl" style="margin-top:0">Neue Person hinzufügen</div>
-    <div class="two">${fld('f-npn','Name','')}<div class="fld"><label for="f-npg">Gruppe</label><select id="f-npg">${S.groups.map(g=>`<option value="${esc(g.id)}">${esc(g.name)}</option>`).join('')}<option value="">Ohne Gruppe</option></select></div></div>
-    <div><button type="button" class="btn" data-act="mtg-add-person">${I.plus}Zum Treffen hinzufügen</button></div></div>`;
+  const list=`<div class="fld"><label for="f-padd">Wer ist dabei?</label>
+    ${special.map(p=>`<button type="button" class="kathi-tg" data-act="mtg-toggle" data-id="${esc(p.id)}" aria-pressed="false"><span class="avatar k">${esc(initials(p.name))}</span><span class="nm">${esc(p.name)}</span><span class="tg">Nicht dabei</span></button>`).join('')}
+    <div id="chips" class="chips"></div>
+    <select id="f-padd" aria-label="Person zum Treffen hinzufügen"></select></div>
+    <div class="newp" id="newp" hidden><div class="sublbl" style="margin-top:0">Neue Person anlegen</div>
+    <div class="two">${fld('f-npn','Name','')}<div class="fld"><label for="f-npg">In Gruppe</label><select id="f-npg">${S.groups.map(g=>`<option value="${esc(g.id)}">${esc(g.name)}</option>`).join('')}<option value="">Ohne Gruppe</option></select></div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn solid" data-act="mtg-add-person">${I.plus}Anlegen und hinzufügen</button><button type="button" class="btn ghost" data-act="mtg-new-cancel">Abbrechen</button></div></div>`;
   openSheet(m?'Treffen bearbeiten':'Neues Treffen',
     fld('f-mt','Titel (optional)',m?m.title:'')
     +`<div class="two">${fld('f-md','Datum',m?m.date:(presetDate||todayIso()),'date')}${fld('f-mz','Uhrzeit (optional)',m?m.time:'','time')}</div>`
     +fld('f-mo','Ort (optional)',m?m.place:'')+list,()=>{
     const date=val('f-md');if(!date)return toast('Bitte ein Datum wählen.');
     const added=[];
-    const ids=[...document.querySelectorAll('input[name="f-pp"]:checked')].map(x=>{
-      const n=pendingNew.get(x.value);if(!n)return x.value;
+    const ids=mtgSel.map(k=>{
+      const n=pendingNew.get(k);if(!n)return k;
       const np=norm({people:[{id:uid(),name:n.name,groupId:n.groupId}]}).people[0];S.people.push(np);added.push(np);return np.id;
     });
     if(added.length)setTimeout(()=>toast(added.map(p=>p.name+' → '+((grp(p.groupId)||{}).name||'ohne Gruppe')).join(', ')+' angelegt.'),0);
@@ -736,6 +758,7 @@ function sheetMeeting(m,presetDate,presetPerson){
     return true;
   },m?()=>{S.meetings=S.meetings.filter(x=>x!==m);view={name:'calendar'}}:null,
   m?'Beim Löschen bleiben vorbereitete Fragen bei den Personen erhalten.':'');
+  drawParts();
 }
 function sheetPrep(m,personId){
   const ps=m.personIds.map(per).filter(Boolean);if(!ps.length)return;
@@ -853,6 +876,10 @@ document.addEventListener('click',ev=>{
     case 'cal-prev':case 'cal-next':{const y=calMonth.getFullYear(),m=calMonth.getMonth()+(a==='cal-next'?1:-1);calMonth=new Date(y,m,1);render();break}
     case 'cal-today':{const t=today();calMonth=new Date(t.getFullYear(),t.getMonth(),1);calSel=isoOf(t);render();break}
     case 'mtg-add-person':addPendingPerson();break;
+    case 'cal-add-person':sheetPerson(null,S.groups.length?S.groups[0].id:'',true);break;
+    case 'mtg-new-cancel':document.getElementById('newp').hidden=true;break;
+    case 'mtg-toggle':{const i=mtgSel.indexOf(id);if(i<0)mtgSel.push(id);else mtgSel.splice(i,1);drawParts();break}
+    case 'mtg-remove':{mtgSel=mtgSel.filter(k=>k!==id);pendingNew.delete(id);drawParts();break}
     case 'add-meeting':sheetMeeting(null,view.name==='calendar'?calSel:null,b.dataset.p);break;
     case 'open-meeting':view={name:'meeting',id};render();scrollTo(0,0);break;
     case 'edit-meeting':{const m=mtg(id);if(m)sheetMeeting(m);break}
@@ -890,6 +917,12 @@ document.addEventListener('input',ev=>{
   if(ev.target.id==='q-search'){query=ev.target.value;render();const s=document.getElementById('q-search');if(s){s.focus();s.setSelectionRange(query.length,query.length)}}
 });
 document.addEventListener('change',ev=>{
+  if(ev.target.id==='f-padd'){
+    const v=ev.target.value;
+    if(v==='__new'){const n=document.getElementById('newp');n.hidden=false;ev.target.value='';setTimeout(()=>document.getElementById('f-npn').focus(),30);return}
+    if(v&&!mtgSel.includes(v)){mtgSel.push(v);drawParts()}
+    return;
+  }
   if(ev.target.id==='f-import'){const f=ev.target.files&&ev.target.files[0];ev.target.value='';if(f)importBackup(f)}
 });
 document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.id==='f-npn'){ev.preventDefault();addPendingPerson()}});
