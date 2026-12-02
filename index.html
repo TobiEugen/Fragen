@@ -94,6 +94,12 @@ h2{font-size:.78rem;font-weight:600;font-family:var(--f-body);text-transform:upp
 .pick-list{display:flex;flex-direction:column;max-height:38vh;overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
 .pk{display:flex;gap:10px;align-items:center;padding:10px 12px;border-top:1px solid var(--line);cursor:pointer}
 .pk:first-child{border-top:0}
+.pk.new{background:var(--accent-soft)}
+.pk-empty{padding:10px 12px}
+.pk-special{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--bday-soft);cursor:pointer;margin-bottom:6px}
+.pk-special input{width:22px;height:22px;accent-color:var(--bday);flex:none}
+.pk-special .nm{font-weight:700}
+.newp{display:flex;flex-direction:column;gap:10px;padding:12px;border:1px dashed var(--line);border-radius:12px}
 .pk input{width:20px;height:20px;accent-color:var(--accent);flex:none}
 .pk .nm{font-weight:600;min-width:0;overflow-wrap:anywhere} .pk .s{margin-left:auto;color:var(--muted);font-size:.82rem}
 .remind{display:flex;gap:12px;align-items:center;padding:13px 14px;border-radius:var(--r);background:var(--star-soft);text-align:left;width:100%;min-width:0}
@@ -181,6 +187,7 @@ label.btn{cursor:pointer}
 .fld label{font-size:.8rem;font-weight:600;color:var(--muted)}
 .fld input,.fld textarea,.fld select{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:16px}
 .fld textarea{min-height:90px;resize:vertical}
+.fld input[type="checkbox"]{width:22px;height:22px;padding:0;margin:0;flex:none;border:0}
 .actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:center}
 .actions .r{display:flex;gap:8px;margin-left:auto}
 .hint{font-size:.82rem;color:var(--muted)}
@@ -692,18 +699,44 @@ function sheetNote(t,nid){
     return true;
   },n?()=>{t.notes=t.notes.filter(x=>x!==n)}:null);
 }
+let pendingNew=new Map(); /* people typed into the meeting sheet, created only when the meeting is saved */
+function addPendingPerson(){
+  const name=val('f-npn');if(!name)return toast('Bitte einen Namen eingeben.');
+  const groupId=val('f-npg'), key='new-'+uid();
+  pendingNew.set(key,{name,groupId});
+  const list=document.getElementById('pick-list');
+  const empty=list.querySelector('.pk-empty');if(empty)empty.remove();
+  const row=document.createElement('label');row.className='pk new';
+  const cb=document.createElement('input');cb.type='checkbox';cb.name='f-pp';cb.value=key;cb.checked=true;
+  const nm=document.createElement('span');nm.className='nm';nm.textContent=name;
+  const s=document.createElement('span');s.className='s';s.textContent='Neu · '+(((grp(groupId)||{}).name)||'Ohne Gruppe');
+  row.append(cb,nm,s);list.prepend(row);
+  document.getElementById('f-npn').value='';document.getElementById('f-npn').focus();
+}
 function sheetMeeting(m,presetDate,presetPerson){
   const sel=new Set(m?m.personIds:(presetPerson?[presetPerson]:[]));
-  const gname=p=>p.special?'':((grp(p.groupId)||{}).name||'');
-  const sorted=S.people.slice().sort((a,b)=>(b.special-a.special)||gname(a).localeCompare(gname(b))||a.name.localeCompare(b.name));
-  const list=sorted.length?`<div class="fld"><label>Wer ist dabei?</label><div class="pick-list">${sorted.map(p=>`<label class="pk"><input type="checkbox" name="f-pp" value="${esc(p.id)}" ${sel.has(p.id)?'checked':''}><span class="nm">${esc(p.name)}</span><span class="s">${esc(gname(p))}</span></label>`).join('')}</div></div>`
-    :'<div class="hint">Lege zuerst Personen an, dann kannst du sie hier auswählen.</div>';
+  const gname=p=>p.special?'':((grp(p.groupId)||{}).name||'Ohne Gruppe');
+  pendingNew=new Map();
+  const special=S.people.filter(p=>p.special);
+  const others=S.people.filter(p=>!p.special).sort((a,b)=>gname(a).localeCompare(gname(b))||a.name.localeCompare(b.name));
+  const list=`<div class="fld"><label>Wer ist dabei?</label>
+    ${special.map(p=>`<label class="pk-special"><input type="checkbox" name="f-pp" value="${esc(p.id)}" ${sel.has(p.id)?'checked':''}><span class="avatar k">${esc(initials(p.name))}</span><span class="nm">${esc(p.name)} ist dabei</span></label>`).join('')}
+    <div class="pick-list" id="pick-list">${others.map(p=>`<label class="pk"><input type="checkbox" name="f-pp" value="${esc(p.id)}" ${sel.has(p.id)?'checked':''}><span class="nm">${esc(p.name)}</span><span class="s">${esc(gname(p))}</span></label>`).join('')}
+    ${others.length?'':'<div class="pk-empty hint">Noch keine weiteren Personen. Lege unten eine neue an.</div>'}</div></div>
+    <div class="newp"><div class="sublbl" style="margin-top:0">Neue Person hinzufügen</div>
+    <div class="two">${fld('f-npn','Name','')}<div class="fld"><label for="f-npg">Gruppe</label><select id="f-npg">${S.groups.map(g=>`<option value="${esc(g.id)}">${esc(g.name)}</option>`).join('')}<option value="">Ohne Gruppe</option></select></div></div>
+    <div><button type="button" class="btn" data-act="mtg-add-person">${I.plus}Zum Treffen hinzufügen</button></div></div>`;
   openSheet(m?'Treffen bearbeiten':'Neues Treffen',
     fld('f-mt','Titel (optional)',m?m.title:'')
     +`<div class="two">${fld('f-md','Datum',m?m.date:(presetDate||todayIso()),'date')}${fld('f-mz','Uhrzeit (optional)',m?m.time:'','time')}</div>`
     +fld('f-mo','Ort (optional)',m?m.place:'')+list,()=>{
     const date=val('f-md');if(!date)return toast('Bitte ein Datum wählen.');
-    const ids=[...document.querySelectorAll('input[name="f-pp"]:checked')].map(x=>x.value);
+    const added=[];
+    const ids=[...document.querySelectorAll('input[name="f-pp"]:checked')].map(x=>{
+      const n=pendingNew.get(x.value);if(!n)return x.value;
+      const np=norm({people:[{id:uid(),name:n.name,groupId:n.groupId}]}).people[0];S.people.push(np);added.push(np);return np.id;
+    });
+    if(added.length)setTimeout(()=>toast(added.map(p=>p.name+' → '+((grp(p.groupId)||{}).name||'ohne Gruppe')).join(', ')+' angelegt.'),0);
     const d={title:val('f-mt'),date,time:val('f-mz'),place:val('f-mo'),personIds:ids};
     if(m){
       if(m.date!==date)S.people.forEach(p=>p.questions.forEach(q=>{if(q.meetingId===m.id&&!q.asked)q.due=date}));
@@ -829,6 +862,7 @@ document.addEventListener('click',ev=>{
     case 'cal-day':calSel=id;render();break;
     case 'cal-prev':case 'cal-next':{const y=calMonth.getFullYear(),m=calMonth.getMonth()+(a==='cal-next'?1:-1);calMonth=new Date(y,m,1);render();break}
     case 'cal-today':{const t=today();calMonth=new Date(t.getFullYear(),t.getMonth(),1);calSel=isoOf(t);render();break}
+    case 'mtg-add-person':addPendingPerson();break;
     case 'add-meeting':sheetMeeting(null,view.name==='calendar'?calSel:null,b.dataset.p);break;
     case 'open-meeting':view={name:'meeting',id};render();scrollTo(0,0);break;
     case 'edit-meeting':{const m=mtg(id);if(m)sheetMeeting(m);break}
@@ -868,6 +902,7 @@ document.addEventListener('input',ev=>{
 document.addEventListener('change',ev=>{
   if(ev.target.id==='f-import'){const f=ev.target.files&&ev.target.files[0];ev.target.value='';if(f)importBackup(f)}
 });
+document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.id==='f-npn'){ev.preventDefault();addPendingPerson()}});
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&root.innerHTML)closeSheet()});
 
 /* ask the browser to keep this site's data instead of clearing it when space runs low */
