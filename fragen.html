@@ -56,6 +56,12 @@ h2{font-size:.78rem;font-weight:600;font-family:var(--f-body);text-transform:upp
 .pill{font-size:.75rem;font-weight:600;padding:3px 9px;border-radius:99px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
 .pill.b{background:var(--bday-soft);color:var(--bday)}
 .pill.due{background:var(--star-soft);color:var(--star)}
+.remind{display:flex;gap:12px;align-items:center;padding:13px 14px;border-radius:var(--r);background:var(--star-soft);text-align:left;width:100%;min-width:0}
+.remind .main{flex:1;min-width:0} .remind .t{font-weight:700} .remind .s{color:var(--muted);font-size:.86rem}
+.backup{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:12px}
+.backup .t{font-weight:600}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
+label.btn{cursor:pointer}
 .heart{display:flex;gap:12px;align-items:center;padding:14px;border-radius:var(--r);background:var(--bday-soft);text-align:left;width:100%;min-width:0}
 .heart .main{flex:1;min-width:0} .heart .t{font-weight:700} .heart .s{color:var(--muted);font-size:.88rem;overflow-wrap:anywhere}
 .avatar.k{background:var(--surface);color:var(--bday)}
@@ -176,7 +182,7 @@ const findTopic=tid=>{for(const p of S.people){const t=p.topics.find(x=>x.id===t
 const ent=(kind,id)=>kind==='group'?grp(id):kind==='topic'?(findTopic(id)||{}).t:per(id);
 const ST_DEFAULT=['Was hat dich diese Woche am meisten gefreut?','Hast du gerade ein Projekt, das dich begeistert?','Was steht bei dir als Nächstes an – Urlaub, Pläne, Ausflüge?','Hast du in letzter Zeit etwas Gutes gelesen, gesehen oder gehört?','Wie geht es dir wirklich – mal abgesehen vom Alltag?'];
 function norm(d){
-  const o={v:1,groups:[],people:[],smalltalk:['','','','',''],seed:Number(d&&d.seed)||0};
+  const o={v:1,groups:[],people:[],smalltalk:['','','','',''],seed:Number(d&&d.seed)||0,lastBackup:String(d&&d.lastBackup||'')};
   /* the earlier built-in suggestions are removed; only the user's own questions stay */
   if(d&&Array.isArray(d.smalltalk))o.smalltalk=[0,1,2,3,4].map(i=>{const t=String(d.smalltalk[i]??'');return ST_DEFAULT.includes(t)?'':t});
   if(d&&Array.isArray(d.groups))o.groups=d.groups.map(g=>({id:String(g.id),name:String(g.name||''),fields:arr(g.fields),questions:arr(g.questions)}));
@@ -188,7 +194,7 @@ function topicsOf(a){return Array.isArray(a)?a.filter(t=>t&&typeof t==='object')
 function arr(a){return Array.isArray(a)?a.filter(x=>x&&typeof x==='object').map(x=>({...x,id:String(x.id||uid())})):[]}
 
 /* ---------- storage: claude db (synced) + local cache ---------- */
-let docRef=null, sync='local', saveTimer=null, saving=false, again=false, dirty=false;
+let DL=null, docRef=null, sync='local', saveTimer=null, saving=false, again=false, dirty=false;
 function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
 function loadLocal(){try{const r=localStorage.getItem(LS);if(r)S=norm(JSON.parse(r))}catch(e){}}
 function commit(){saveLocal();dirty=true;render();if(docRef){clearTimeout(saveTimer);saveTimer=setTimeout(flush,500)}}
@@ -209,12 +215,14 @@ function syncHtml(){
 async function initStore(){
   if(!window.claude||!window.claude.use){setSync('local');return false}
   setSync('wait');
+  window.claude.use('downloads').then(d=>{DL=d}).catch(()=>{});
   try{
     const [db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);
     if(!db||!user){setSync('local');return false}
     const id=await user.id();
     if(!id){setSync('local');return false}
     docRef=db.doc('data/users/'+id+'/state');
+    render();
     let first=true;
     const t=setTimeout(()=>setSync('off'),10000);
     docRef.onSnapshot(snap=>{
@@ -277,6 +285,8 @@ function homeView(){
   const withB=S.people.map(p=>({p,n:nextBday(p.birthday)})).filter(x=>x.n).sort((a,b)=>a.n.days-b.n.days);
   const todays=withB.filter(x=>x.n.days===0), soon=withB.filter(x=>x.n.days>0&&x.n.days<=30);
   let h=`<header class="top"><div><h1>Fragen</h1><div class="date">${t.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})}</div></div>${syncHtml()}</header>`;
+  const bd=backupAgeDays();
+  if(!docRef&&!query&&hasData()&&(bd===null||bd>=14))h+=`<button class="remind" data-act="backup"><span class="main"><span class="t">${bd===null?'Noch keine Sicherung':'Letzte Sicherung vor '+bd+' Tagen'}</span><br><span class="s">Deine Daten liegen nur in diesem Browser. Tippe hier, um eine Sicherung zu speichern.</span></span>${I.chev}</button>`;
   h+=todays.map(x=>bdayCard(x.p,x.n)).join('');
   const due=query?[]:dueList();
   if(due.length)h+=`<section class="sec"><h2>Nachfragen</h2><div class="list">${due.map(x=>`<div class="q">
@@ -323,8 +333,18 @@ function homeView(){
   h+=`</section>`;
   const loose=S.people.filter(p=>!grp(p.groupId)&&!p.special);
   if(loose.length)h+=`<section class="sec"><h2>Ohne Gruppe</h2><div class="list">${loose.map(personRow).join('')}</div></section>`;
+  h+=`<section class="sec"><h2>Sicherung</h2><div class="backup">
+    <div><span class="t">${bd===null?'Noch keine Sicherung gespeichert':'Letzte Sicherung: '+esc(new Date(S.lastBackup).toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'}))+(bd===0?' (heute)':bd===1?' (gestern)':' (vor '+bd+' Tagen)')}</span>
+    <div class="hint">${docRef?'Deine Daten liegen in deinem Claude-Konto. Eine Sicherungsdatei schützt zusätzlich und hilft beim Umzug.':'Deine Daten liegen nur in diesem Browser. Speichere regelmäßig eine Sicherung, am besten in iCloud Drive.'}</div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn solid" data-act="backup">Sicherung speichern</button><label class="btn" for="f-import">Sicherung laden</label>
+    <input type="file" id="f-import" accept=".json,application/json" class="vh"></div></div></section>`;
   return h;
 }
+function hasData(){
+  return S.people.some(p=>!p.special||p.questions.length||p.topics.length||p.fields.length||p.dates.length||p.lastNote||p.birthday)
+    ||S.groups.some(g=>g.questions.length||g.fields.length)||S.smalltalk.some(t=>t.trim());
+}
+function backupAgeDays(){const t=Date.parse(S.lastBackup);return isNaN(t)?null:Math.max(0,Math.floor((Date.now()-t)/864e5))}
 function bdayCard(p,n){
   const favs=p.questions.filter(q=>q.fav).slice(0,3);
   const g=grp(p.groupId);
@@ -451,12 +471,12 @@ function cheatView(p){
 /* ---------- sheets ---------- */
 const root=document.getElementById('sheetRoot');
 let onSave=null,onDel=null;
-function openSheet(title,fieldsHtml,save,del,hint){
+function openSheet(title,fieldsHtml,save,del,hint,saveLabel){
   onSave=save;onDel=del;
   root.innerHTML=`<div class="scrim" data-act="close-scrim"><form class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="${esc(title)}">
    <h3>${esc(title)}</h3>${fieldsHtml}${hint?`<div class="hint">${hint}</div>`:''}
    <div id="confirmBox" hidden class="empty" style="border-style:solid;border-color:var(--danger)">Wirklich löschen? Das lässt sich nicht rückgängig machen.<div style="margin-top:10px;display:flex;gap:8px"><button type="button" class="btn danger" data-act="del-yes">Ja, löschen</button><button type="button" class="btn ghost" data-act="del-no">Abbrechen</button></div></div>
-   <div class="actions">${del?`<button type="button" class="btn danger" data-act="del-ask">Löschen</button>`:''}<div class="r"><button type="button" class="btn ghost" data-act="close">Abbrechen</button><button type="submit" class="btn solid">Speichern</button></div></div>
+   <div class="actions">${del?`<button type="button" class="btn danger" data-act="del-ask">Löschen</button>`:''}<div class="r"><button type="button" class="btn ghost" data-act="close">Abbrechen</button><button type="submit" class="btn solid">${esc(saveLabel||'Speichern')}</button></div></div>
   </form></div>`;
   const f=root.querySelector('input,textarea');if(f)setTimeout(()=>f.focus(),60);
 }
@@ -551,6 +571,42 @@ function sheetLast(p){
 /* ---------- toast ---------- */
 let tt;function toast(m){const t=document.getElementById('toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2600);return false}
 
+/* ---------- backup file: save and restore ---------- */
+function exportBackup(){
+  const now=new Date(), stamp=now.toISOString();
+  const json=JSON.stringify({app:'fragen',format:1,exportedAt:stamp,state:{...S,lastBackup:stamp}},null,1);
+  const name='fragen-sicherung-'+isoOf(now)+'.json';
+  const done=()=>{S.lastBackup=stamp;commit();toast('Sicherung gespeichert: '+name)};
+  const fail=e=>{if(e&&(e.code==='declined'||e.name==='AbortError'))toast('Sicherung abgebrochen.');else toast('Die Sicherung konnte nicht gespeichert werden.')};
+  try{
+    if(DL){DL.save({filename:name,data:json}).then(done,fail);return}
+    const file=new File([json],name,{type:'application/json'});
+    /* on a phone, the share sheet offers "In Dateien sichern" (iCloud Drive) */
+    if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[file]})){
+      navigator.share({files:[file],title:'Fragen-Sicherung'}).then(done,fail);return;
+    }
+    const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();
+    setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);done();
+  }catch(e){fail(e)}
+}
+function importBackup(file){
+  const r=new FileReader();
+  r.onerror=()=>toast('Die Datei konnte nicht gelesen werden.');
+  r.onload=()=>{
+    let d;try{d=JSON.parse(String(r.result))}catch(e){return toast('Das ist keine Sicherungsdatei der Fragen-App.')}
+    const st=d&&d.app==='fragen'&&d.state?d.state:(d&&Array.isArray(d.groups)&&Array.isArray(d.people)?d:null);
+    if(!st)return toast('Das ist keine Sicherungsdatei der Fragen-App.');
+    const n=norm(st), when=d.exportedAt?new Date(d.exportedAt).toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'}):'unbekannt';
+    const people=n.people.filter(p=>!p.special).length;
+    const qs=n.people.reduce((s,p)=>s+p.questions.length+p.topics.reduce((a,t)=>a+t.questions.length,0),0)+n.groups.reduce((s,g)=>s+g.questions.length,0);
+    openSheet('Sicherung laden',`<div>Sicherung vom <b>${esc(when)}</b>: ${n.groups.length} Gruppen, ${people} Personen, ${qs} Fragen.</div>
+      <div class="empty" style="border-style:solid;border-color:var(--danger);color:var(--ink)">Das ersetzt alle Daten, die gerade in der App sind.</div>`,()=>{
+      S=n;if(!S.lastBackup&&d.exportedAt)S.lastBackup=String(d.exportedAt);view={name:'home'};toast('Sicherung geladen.');return true;
+    },null,'',"Laden und ersetzen");
+  };
+  r.readAsText(file);
+}
+
 /* ---------- starter groups (added once per account) ---------- */
 function ensureSeed(){
   if(S.seed>=1)return;
@@ -596,6 +652,7 @@ document.addEventListener('click',ev=>{
     case 'add-f':sheetF(kind,id);break;
     case 'edit-f':sheetF(kind,id,b.dataset.f);break;
     case 'demo':demo();break;
+    case 'backup':exportBackup();break;
     case 'edit-st':sheetST();break;
     case 'cheat':view={name:'cheat',id};render();scrollTo(0,0);break;
     case 'open-topic':view={name:'topic',id};render();scrollTo(0,0);break;
@@ -626,8 +683,13 @@ document.addEventListener('submit',ev=>{
 document.addEventListener('input',ev=>{
   if(ev.target.id==='q-search'){query=ev.target.value;render();const s=document.getElementById('q-search');if(s){s.focus();s.setSelectionRange(query.length,query.length)}}
 });
+document.addEventListener('change',ev=>{
+  if(ev.target.id==='f-import'){const f=ev.target.files&&ev.target.files[0];ev.target.value='';if(f)importBackup(f)}
+});
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&root.innerHTML)closeSheet()});
 
+/* ask the browser to keep this site's data instead of clearing it when space runs low */
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
 loadLocal();render();initStore().then(ok=>{if(!ok)ensureSeed()});
 })();
 </script>
