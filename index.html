@@ -1,0 +1,646 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Fragen">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body><title>Fragen</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Fragen">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Manrope:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: one narrow phone column, stacked sections, bottom sheets for editing */
+:root{
+  --bg:#F1F4F3; --surface:#FFFFFF; --ink:#142420; --muted:#5B6B66; --line:#DCE4E1;
+  --accent:#0F6E5C; --accent-ink:#FFFFFF; --accent-soft:#DDEFEA;
+  --star:#D99611; --star-soft:#FBF0D6; --danger:#B3261E; --danger-soft:#F9E2E0;
+  --bday:#7A3FB0; --bday-soft:#EFE4F8;
+  --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Manrope", -apple-system, "Segoe UI", system-ui, sans-serif;
+  --r:14px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0D1412; --surface:#17211E; --ink:#E7EFEC; --muted:#93A49F; --line:#26332F;
+  --accent:#4FC2A6; --accent-ink:#06251E; --accent-soft:#183A32;
+  --star:#F2B63A; --star-soft:#3A2F14; --danger:#F08A80; --danger-soft:#3D1B18;
+  --bday:#C79BF0; --bday-soft:#2E2140; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0D1412; --surface:#17211E; --ink:#E7EFEC; --muted:#93A49F; --line:#26332F;
+  --accent:#4FC2A6; --accent-ink:#06251E; --accent-soft:#183A32;
+  --star:#F2B63A; --star-soft:#3A2F14; --danger:#F08A80; --danger-soft:#3D1B18;
+  --bday:#C79BF0; --bday-soft:#2E2140; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.45;-webkit-tap-highlight-color:transparent}
+#app{max-width:560px;margin:0 auto;padding-block:8px 96px;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));
+  display:flex;flex-direction:column;gap:22px}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
+h1,h2,h3{font-family:var(--f-display);margin:0;text-wrap:balance}
+h1{font-size:2.1rem;font-weight:800;letter-spacing:-.02em;line-height:1.05}
+h2{font-size:.78rem;font-weight:600;font-family:var(--f-body);text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding-top:12px}
+.top .date{color:var(--muted);font-size:.9rem;margin-top:4px}
+.sync{font-size:.72rem;color:var(--muted);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.sync i{width:7px;height:7px;border-radius:50%;background:var(--muted);display:inline-block}
+.sync.ok i{background:var(--accent)} .sync.warn i{background:var(--star)}
+.sec{display:flex;flex-direction:column;gap:10px}
+.sec-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:28px}
+.list{background:var(--surface);border-radius:var(--r);border:1px solid var(--line);overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:13px 14px;width:100%;text-align:left;border-top:1px solid var(--line);min-width:0}
+.row:first-child{border-top:0}
+.row .main{flex:1;min-width:0}
+.row .t{font-weight:600;overflow-wrap:anywhere}
+.row .s{color:var(--muted);font-size:.85rem}
+.chev{color:var(--muted);flex:none}
+.avatar{width:38px;height:38px;border-radius:50%;flex:none;display:grid;place-items:center;font-family:var(--f-display);font-weight:800;background:var(--accent-soft);color:var(--accent);font-size:.95rem}
+.avatar.g{border-radius:11px}
+.pill{font-size:.75rem;font-weight:600;padding:3px 9px;border-radius:99px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.pill.b{background:var(--bday-soft);color:var(--bday)}
+.pill.due{background:var(--star-soft);color:var(--star)}
+.heart{display:flex;gap:12px;align-items:center;padding:14px;border-radius:var(--r);background:var(--bday-soft);text-align:left;width:100%;min-width:0}
+.heart .main{flex:1;min-width:0} .heart .t{font-weight:700} .heart .s{color:var(--muted);font-size:.88rem;overflow-wrap:anywhere}
+.avatar.k{background:var(--surface);color:var(--bday)}
+.chkrow{display:flex;align-items:center;gap:10px;font-weight:600}
+.chkrow input{width:22px;height:22px;accent-color:var(--accent)}
+/* cheat sheet: larger type for a quick glance before a conversation */
+.cheat{display:flex;flex-direction:column;gap:16px;font-size:1.15rem}
+.cheat h1{font-size:2.6rem}
+.cblock{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.cblock.hot{background:var(--star-soft);border-color:transparent}
+.cblock.last{background:var(--accent-soft);border-color:transparent}
+.cblock h2{margin-bottom:4px}
+.cq{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line);min-width:0}
+.cblock h2+.cq{border-top:0}
+.cq .txt{flex:1;min-width:0;overflow-wrap:anywhere;padding-top:4px;font-weight:600}
+.cq .n{font-family:var(--f-display);font-weight:800;color:var(--star);padding-top:4px;min-width:16px}
+.btn{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:.9rem;padding:8px 13px;border-radius:99px;background:var(--accent-soft);color:var(--accent)}
+.btn.solid{background:var(--accent);color:var(--accent-ink)}
+.btn.danger{background:var(--danger-soft);color:var(--danger)}
+.btn.ghost{background:transparent;padding:8px 6px}
+.empty{padding:18px 16px;color:var(--muted);font-size:.92rem;background:var(--surface);border:1px dashed var(--line);border-radius:var(--r)}
+.back{display:inline-flex;align-items:center;gap:4px;color:var(--accent);font-weight:600;padding:10px 0 0}
+.title-row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.sub{color:var(--muted);margin-top:6px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+
+/* questions */
+.q{display:flex;align-items:flex-start;gap:10px;padding:12px 12px 12px 14px;border-top:1px solid var(--line)}
+.q:first-child{border-top:0}
+.q .txt{flex:1;min-width:0;overflow-wrap:anywhere;padding-top:2px}
+.q.asked .txt{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--line)}
+.q .from{display:block;font-size:.75rem;color:var(--muted);margin-top:2px;text-decoration:none}
+.ib{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none;color:var(--muted)}
+.ib.on{color:var(--star)}
+.ib.chk.on{color:var(--accent)}
+.favs{display:grid;gap:8px}
+.fav{display:flex;gap:12px;align-items:flex-start;padding:13px 14px;border-radius:var(--r);background:var(--star-soft);min-width:0}
+.fav .n{font-family:var(--f-display);font-weight:800;color:var(--star);font-size:1.1rem;line-height:1.3;flex:none;font-variant-numeric:tabular-nums}
+.fav .txt{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:600}
+.fav.slot{background:transparent;border:1px dashed var(--line);color:var(--muted)}
+.fav.slot .txt{font-weight:500;font-size:.9rem}
+.fav.slot .n{color:var(--line)}
+
+/* info fields */
+.kv{display:grid;grid-template-columns:minmax(90px,38%) 1fr;gap:10px;padding:12px 14px;border-top:1px solid var(--line);width:100%;text-align:left}
+.kv:first-child{border-top:0}
+.kv .k{color:var(--muted);font-size:.88rem;overflow-wrap:anywhere}
+.kv .v{overflow-wrap:anywhere;white-space:pre-wrap}
+
+/* birthday hero */
+.bday{border-radius:20px;background:var(--bday-soft);padding:18px;display:flex;flex-direction:column;gap:14px;border:1px solid color-mix(in srgb, var(--bday) 25%, transparent)}
+.bday .eyebrow{display:flex;align-items:center;gap:8px;color:var(--bday);font-weight:700;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em}
+.bday h3{font-size:1.7rem;font-weight:800;line-height:1.1}
+.bday .meta{color:var(--muted);font-size:.9rem;margin-top:4px}
+.bday .block{background:var(--surface);border-radius:12px;overflow:hidden}
+.bday .lbl{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600;padding:10px 14px 0}
+.bday .fav{border-radius:0;background:transparent;padding:9px 14px}
+.bday .kv{padding:9px 14px}
+.daysto{font-family:var(--f-display);font-weight:800;font-variant-numeric:tabular-nums;text-align:right;min-width:44px;color:var(--bday);line-height:1.1}
+.daysto small{display:block;font-family:var(--f-body);font-weight:500;font-size:.7rem;color:var(--muted)}
+
+.strow{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-top:1px solid var(--line);min-width:0}
+.strow:first-child{border-top:0}
+.strow .n{font-family:var(--f-display);font-weight:800;color:var(--accent);flex:none;min-width:14px;font-variant-numeric:tabular-nums}
+.strow .txt{flex:1;min-width:0;overflow-wrap:anywhere}
+.strow.pick{background:var(--accent-soft)} .strow.pick .txt{font-weight:700}
+.last{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:13px 14px;width:100%;text-align:left;display:flex;flex-direction:column;gap:4px}
+.last .d{font-size:.82rem;color:var(--muted)} .last .v{white-space:pre-wrap;overflow-wrap:anywhere}
+.search{width:100%;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface)}
+
+/* sheet */
+.scrim{position:fixed;inset:0;background:rgba(5,12,10,.45);z-index:30;display:flex;align-items:flex-end;justify-content:center;animation:fade .15s ease}
+.sheet{background:var(--surface);width:100%;max-width:560px;border-radius:20px 20px 0 0;
+  padding:18px max(18px, env(safe-area-inset-right, 0px)) calc(18px + env(safe-area-inset-bottom, 0px)) max(18px, env(safe-area-inset-left, 0px));
+  display:flex;flex-direction:column;gap:14px;max-height:92vh;overflow:auto;animation:up .2s ease}
+.sheet h3{font-size:1.3rem;font-weight:800}
+.fld{display:flex;flex-direction:column;gap:6px}
+.fld label{font-size:.8rem;font-weight:600;color:var(--muted)}
+.fld input,.fld textarea,.fld select{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:16px}
+.fld textarea{min-height:90px;resize:vertical}
+.actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+.actions .r{display:flex;gap:8px;margin-left:auto}
+.hint{font-size:.82rem;color:var(--muted)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom, 0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;font-size:.9rem;font-weight:600;z-index:40;max-width:calc(100% - 32px);text-align:center}
+@keyframes up{from{transform:translateY(30px);opacity:.4}to{transform:none;opacity:1}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion: reduce){.scrim,.sheet{animation:none}}
+</style>
+
+<div id="app" aria-live="polite"></div>
+<div id="sheetRoot"></div>
+<div id="toast" class="toast" hidden></div>
+
+<script>
+(function(){
+"use strict";
+/* ---------- icons ---------- */
+const I={
+ star:'<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/></svg>',
+ starO:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/></svg>',
+ chev:'<svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
+ back:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
+ plus:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+ edit:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
+ chk:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/></svg>',
+ chkOn:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="currentColor" stroke="none"/><path d="M8 12.5l3 3 5-6" stroke="var(--surface)" stroke-width="2.4"/></svg>',
+ cake:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21h16M5 21v-7a2 2 0 012-2h10a2 2 0 012 2v7M5 16c2 1.3 3.5 1.3 5 0s3-1.3 4.5 0 3.5 1.3 4.5 0M12 12V8M12 5.5c.8-.7.8-1.6 0-2.5-.8.9-.8 1.8 0 2.5z"/></svg>'
+};
+/* ---------- state ---------- */
+const LS='fragen-app-v1';
+let S;
+let view={name:'home',id:null}, query='', stPick=-1;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const initials=n=>(String(n||'?').trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2)||'?').toUpperCase();
+const grp=id=>S.groups.find(g=>g.id===id);
+const per=id=>S.people.find(p=>p.id===id);
+const findTopic=tid=>{for(const p of S.people){const t=p.topics.find(x=>x.id===tid);if(t)return {p,t}}return null};
+const ent=(kind,id)=>kind==='group'?grp(id):kind==='topic'?(findTopic(id)||{}).t:per(id);
+const ST_DEFAULT=['Was hat dich diese Woche am meisten gefreut?','Hast du gerade ein Projekt, das dich begeistert?','Was steht bei dir als Nächstes an – Urlaub, Pläne, Ausflüge?','Hast du in letzter Zeit etwas Gutes gelesen, gesehen oder gehört?','Wie geht es dir wirklich – mal abgesehen vom Alltag?'];
+function norm(d){
+  const o={v:1,groups:[],people:[],smalltalk:['','','','',''],seed:Number(d&&d.seed)||0};
+  /* the earlier built-in suggestions are removed; only the user's own questions stay */
+  if(d&&Array.isArray(d.smalltalk))o.smalltalk=[0,1,2,3,4].map(i=>{const t=String(d.smalltalk[i]??'');return ST_DEFAULT.includes(t)?'':t});
+  if(d&&Array.isArray(d.groups))o.groups=d.groups.map(g=>({id:String(g.id),name:String(g.name||''),fields:arr(g.fields),questions:arr(g.questions)}));
+  if(d&&Array.isArray(d.people))o.people=d.people.map(p=>({id:String(p.id),name:String(p.name||''),groupId:p.groupId?String(p.groupId):'',birthday:String(p.birthday||''),lastTalk:String(p.lastTalk||''),lastNote:String(p.lastNote||''),dates:arr(p.dates),special:!!p.special,topics:topicsOf(p.topics),fields:arr(p.fields),questions:arr(p.questions)}));
+  return o;
+}
+S=norm(null);
+function topicsOf(a){return Array.isArray(a)?a.filter(t=>t&&typeof t==='object').map(t=>({id:String(t.id||uid()),name:String(t.name||''),notes:arr(t.notes),questions:arr(t.questions)})):[]}
+function arr(a){return Array.isArray(a)?a.filter(x=>x&&typeof x==='object').map(x=>({...x,id:String(x.id||uid())})):[]}
+
+/* ---------- storage: claude db (synced) + local cache ---------- */
+let docRef=null, sync='local', saveTimer=null, saving=false, again=false, dirty=false;
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+function loadLocal(){try{const r=localStorage.getItem(LS);if(r)S=norm(JSON.parse(r))}catch(e){}}
+function commit(){saveLocal();dirty=true;render();if(docRef){clearTimeout(saveTimer);saveTimer=setTimeout(flush,500)}}
+async function flush(){
+  if(!docRef)return;
+  if(saving){again=true;return}
+  saving=true;
+  try{await docRef.set({state:JSON.parse(JSON.stringify(S)),updatedAt:new Date().toISOString()});dirty=false;setSync('ok')}
+  catch(e){setSync(e&&e.code==='quota_exceeded'?'full':'err')}
+  saving=false;
+  if(again){again=false;flush()}
+}
+function setSync(s){sync=s;const el=document.getElementById('sync');if(el)el.outerHTML=syncHtml()}
+function syncHtml(){
+  const m={ok:['ok','Gespeichert'],local:['','Nur auf diesem Gerät'],wait:['warn','Verbinde …'],err:['warn','Speichern fehlgeschlagen'],full:['warn','Speicher voll'],off:['warn','Offline – lokal gespeichert']}[sync]||['',''];
+  return `<span id="sync" class="sync ${m[0]}"><i></i>${esc(m[1])}</span>`;
+}
+async function initStore(){
+  if(!window.claude||!window.claude.use){setSync('local');return false}
+  setSync('wait');
+  try{
+    const [db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);
+    if(!db||!user){setSync('local');return false}
+    const id=await user.id();
+    if(!id){setSync('local');return false}
+    docRef=db.doc('data/users/'+id+'/state');
+    let first=true;
+    const t=setTimeout(()=>setSync('off'),10000);
+    docRef.onSnapshot(snap=>{
+      if(snap.metadata.hasPendingWrites)return;
+      if(!snap.metadata.fromCache){clearTimeout(t);if(sync!=='err')setSync('ok')}
+      if(snap.exists){
+        if(dirty||saving)return;
+        const d=snap.data();
+        if(d&&d.state){S=norm(d.state);saveLocal();render()}
+      }else if(first&&!snap.metadata.fromCache&&(S.groups.length||S.people.length)){
+        flush(); /* move data kept only on this device into the account */
+      }
+      if(!snap.metadata.fromCache){if(first)ensureSeed();first=false}
+    },()=>{clearTimeout(t);setSync('off')});
+    return true;
+  }catch(e){setSync('local');return false}
+}
+
+/* ---------- dates ---------- */
+const MONTHS=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+function parseB(b){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(b||'');return m?{y:+m[1],m:+m[2],d:+m[3]}:null}
+function nextDate(s,yearly){
+  const p=parseB(s);if(!p)return null;
+  const t=today();
+  if(!yearly){const d=new Date(p.y,p.m-1,p.d);const days=Math.round((d-t)/864e5);return days<0?null:{date:d,days,age:null}}
+  const mk=y=>{let d=p.d;if(p.m===2&&d===29&&!isLeap(y))d=28;return new Date(y,p.m-1,d)};
+  let n=mk(t.getFullYear());if(n<t)n=mk(t.getFullYear()+1);
+  const days=Math.round((n-t)/864e5);
+  const age=p.y>1000?n.getFullYear()-p.y:null;
+  return {date:n,days,age};
+}
+const isLeap=y=>(y%4===0&&y%100!==0)||y%400===0;
+function sinceTxt(d){const p=parseB(d);if(!p)return '';const n=Math.round((today()-new Date(p.y,p.m-1,p.d))/864e5);
+  return n<=0?' · heute':n===1?' · gestern':' · vor '+(n<60?n+' Tagen':Math.round(n/30)+' Monaten')}
+const nextBday=b=>nextDate(b,true);
+const fmtShort=s=>{const p=parseB(s);return p?new Date(p.y,p.m-1,p.d).toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short'}):''};
+const isoOf=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+function dueList(){
+  const t=today(), lim=new Date(t); lim.setDate(lim.getDate()+7);
+  const out=[];
+  const add=(kind,e,label)=>e.questions.forEach(q=>{if(!q.due||q.asked)return;const p=parseB(q.due);if(!p)return;const d=new Date(p.y,p.m-1,p.d);if(d<=lim)out.push({kind,e,q,label:label||e.name,days:Math.round((d-t)/864e5)})});
+  S.people.forEach(p=>{add('person',p);p.topics.forEach(tp=>add('topic',tp,p.name+' · '+tp.name))});S.groups.forEach(g=>add('group',g));
+  return out.sort((a,b)=>a.days-b.days);
+}
+const duePill=days=>`<span class="pill ${days<=0?'due':''}" style="margin-top:6px">${days<0?'seit '+(-days)+(days===-1?' Tag':' Tagen'):days===0?'heute':'in '+days+(days===1?' Tag':' Tagen')}</span>`;
+const fmtB=b=>{const p=parseB(b);return p?`${p.d}. ${MONTHS[p.m-1]}${p.y>1000?' '+p.y:''}`:''};
+
+/* ---------- render ---------- */
+const app=document.getElementById('app');
+function render(){
+  if(view.name==='group'&&!grp(view.id))view={name:'home'};
+  if((view.name==='person'||view.name==='cheat')&&!per(view.id))view={name:'home'};
+  if(view.name==='topic'&&!findTopic(view.id))view={name:'home'};
+  app.innerHTML=view.name==='group'?groupView(grp(view.id)):view.name==='person'?personView(per(view.id))
+    :view.name==='topic'?topicView(findTopic(view.id)):view.name==='cheat'?cheatView(per(view.id)):homeView();
+}
+function homeView(){
+  const t=today();
+  const withB=S.people.map(p=>({p,n:nextBday(p.birthday)})).filter(x=>x.n).sort((a,b)=>a.n.days-b.n.days);
+  const todays=withB.filter(x=>x.n.days===0), soon=withB.filter(x=>x.n.days>0&&x.n.days<=30);
+  let h=`<header class="top"><div><h1>Fragen</h1><div class="date">${t.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})}</div></div>${syncHtml()}</header>`;
+  h+=todays.map(x=>bdayCard(x.p,x.n)).join('');
+  const due=query?[]:dueList();
+  if(due.length)h+=`<section class="sec"><h2>Nachfragen</h2><div class="list">${due.map(x=>`<div class="q">
+    <button class="ib chk" data-act="asked" data-kind="${x.kind}" data-id="${esc(x.e.id)}" data-q="${esc(x.q.id)}" aria-label="Als gestellt markieren">${I.chk}</button>
+    <button class="txt" style="text-align:left" data-act="open-${x.kind}" data-id="${esc(x.e.id)}">${esc(x.q.text)}<span class="from">${esc(x.label)}</span></button>
+    ${duePill(x.days)}</div>`).join('')}</div></section>`;
+  if(!query)h+=S.people.filter(p=>p.special).map(p=>{
+    const r=p.topics.map(t=>({t,l:lastNoteOf(t)})).filter(x=>x.l).sort((a,b)=>String(b.l.date).localeCompare(String(a.l.date)))[0];
+    return `<section class="sec"><h2>${esc(p.name)}</h2><button class="heart" data-act="open-person" data-id="${esc(p.id)}"><span class="avatar k">${esc(initials(p.name))}</span>
+    <span class="main"><span class="t">${p.topics.length} ${p.topics.length===1?'Thema':'Themen'}</span><br><span class="s">${r?'Zuletzt: '+esc(r.t.name)+' – '+esc(r.l.text.length>70?r.l.text.slice(0,70)+' …':r.l.text):'Noch keine Gesprächsnotizen'}</span></span>${I.chev}</button></section>`}).join('');
+  if(!query){
+    const st=S.smalltalk.map((t,i)=>({t,i})).filter(x=>x.t.trim());
+    h+=`<section class="sec"><div class="sec-head"><h2>Small Talk</h2><button class="btn" data-act="edit-st">${I.edit}Bearbeiten</button></div>
+    ${st.length?`<div class="list st">${st.map(x=>`<div class="strow${x.i===stPick?' pick':''}"><span class="n">${x.i+1}</span><span class="txt">${esc(x.t)}</span></div>`).join('')}
+      <button class="row" data-act="st-random" style="justify-content:center;color:var(--accent);font-weight:600">Zufällige Frage hervorheben</button></div>`
+      :`<div class="empty">Noch keine Small-Talk-Fragen. Tippe auf „Bearbeiten“ und trage bis zu 5 Einstiegsfragen ein.</div>`}</section>`;
+  }
+  const evs=soon.map(x=>({p:x.p,label:'Geburtstag',n:x.n,b:true}));
+  S.people.forEach(p=>p.dates.forEach(d=>{const n=nextDate(d.date,d.yearly!==false);if(n&&n.days<=30)evs.push({p,label:d.label,n,b:false})}));
+  evs.sort((a,b)=>a.n.days-b.n.days);
+  if(evs.length&&!query)h+=`<section class="sec"><h2>Nächste Termine</h2><div class="list">${evs.map(x=>`
+    <button class="row" data-act="open-person" data-id="${esc(x.p.id)}"><span class="avatar">${esc(initials(x.p.name))}</span>
+    <span class="main"><span class="t">${esc(x.p.name)}</span><br><span class="s">${esc(x.label)} · ${esc(x.n.date.toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short'}))}${x.n.age!=null&&x.n.age>0?(x.b?' · wird '+x.n.age:' · '+x.n.age+(x.n.age===1?' Jahr':' Jahre')):''}</span></span>
+    <span class="daysto">${x.n.days===0?'Heute':x.n.days+'<small>'+(x.n.days===1?'Tag':'Tage')+'</small>'}</span></button>`).join('')}</div></section>`;
+  if(S.people.length>3||query){
+    h+=`<input id="q-search" class="search" type="search" placeholder="Personen oder Fragen suchen" value="${esc(query)}" aria-label="Suchen">`;
+  }
+  if(query){
+    const q=query.toLowerCase();
+    const hits=[];
+    S.people.forEach(p=>{if(p.name.toLowerCase().includes(q))hits.push({k:'person',id:p.id,t:p.name,s:'Person'});p.questions.forEach(x=>{if(String(x.text).toLowerCase().includes(q))hits.push({k:'person',id:p.id,t:x.text,s:'Frage an '+p.name})})});
+    S.groups.forEach(g=>{if(g.name.toLowerCase().includes(q))hits.push({k:'group',id:g.id,t:g.name,s:'Gruppe'});g.questions.forEach(x=>{if(String(x.text).toLowerCase().includes(q))hits.push({k:'group',id:g.id,t:x.text,s:'Frage an '+g.name})})});
+    h+=`<section class="sec"><h2>Treffer</h2>${hits.length?`<div class="list">${hits.slice(0,40).map(x=>`<button class="row" data-act="open-${x.k}" data-id="${esc(x.id)}"><span class="main"><span class="t">${esc(x.t)}</span><br><span class="s">${esc(x.s)}</span></span>${I.chev}</button>`).join('')}</div>`:`<div class="empty">Nichts gefunden.</div>`}</section>`;
+    return h;
+  }
+  h+=`<section class="sec"><div class="sec-head"><h2>Gruppen</h2><button class="btn" data-act="add-group">${I.plus}Gruppe</button></div>`;
+  if(!S.groups.length){
+    h+=`<div class="empty">Noch keine Gruppen. Lege eine Gruppe an, zum Beispiel „Familie“ oder „Arbeit“, und füge darin Personen hinzu.<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn solid" data-act="add-group">${I.plus}Erste Gruppe anlegen</button><button class="btn ghost" data-act="demo">Beispiele laden</button></div></div>`;
+  }else{
+    h+=`<div class="list">${S.groups.map(g=>{const n=S.people.filter(p=>p.groupId===g.id).length;const qn=g.questions.length;return `
+      <button class="row" data-act="open-group" data-id="${esc(g.id)}"><span class="avatar g">${esc(initials(g.name))}</span>
+      <span class="main"><span class="t">${esc(g.name)}</span><br><span class="s">${n} ${n===1?'Person':'Personen'} · ${qn} ${qn===1?'Frage':'Fragen'}</span></span>${I.chev}</button>`}).join('')}</div>`;
+  }
+  h+=`</section>`;
+  const loose=S.people.filter(p=>!grp(p.groupId)&&!p.special);
+  if(loose.length)h+=`<section class="sec"><h2>Ohne Gruppe</h2><div class="list">${loose.map(personRow).join('')}</div></section>`;
+  return h;
+}
+function bdayCard(p,n){
+  const favs=p.questions.filter(q=>q.fav).slice(0,3);
+  const g=grp(p.groupId);
+  return `<section class="bday" aria-label="Geburtstag heute">
+    <div class="eyebrow">${I.cake}Heute Geburtstag</div>
+    <div><h3>${esc(p.name)}</h3><div class="meta">${n.age!=null?'wird heute '+n.age+' · ':''}${esc(fmtB(p.birthday))}${g?' · '+esc(g.name):''}</div></div>
+    ${p.lastNote?`<div class="block"><div class="lbl">Letztes Gespräch${p.lastTalk?esc(sinceTxt(p.lastTalk)):''}</div><div class="kv" style="grid-template-columns:1fr"><span class="v">${esc(p.lastNote)}</span></div></div>`:''}
+    ${favs.length?`<div class="block"><div class="lbl">Favoriten-Fragen</div>${favs.map((q,i)=>`<div class="fav"><span class="n">${i+1}</span><span class="txt">${esc(q.text)}</span></div>`).join('')}</div>`:''}
+    ${p.fields.length?`<div class="block"><div class="lbl">Infos</div>${p.fields.map(f=>`<div class="kv"><span class="k">${esc(f.label)}</span><span class="v">${esc(f.value)}</span></div>`).join('')}</div>`:''}
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn solid" data-act="cheat" data-id="${esc(p.id)}">Spickzettel</button><button class="btn" data-act="open-person" data-id="${esc(p.id)}">Alles zu ${esc(p.name.split(' ')[0])}</button></div>
+  </section>`;
+}
+function personRow(p){
+  const n=nextBday(p.birthday);
+  return `<button class="row" data-act="open-person" data-id="${esc(p.id)}"><span class="avatar">${esc(initials(p.name))}</span>
+  <span class="main"><span class="t">${esc(p.name)}</span><br><span class="s">${p.questions.length} ${p.questions.length===1?'Frage':'Fragen'}${p.birthday?' · '+esc(fmtB(p.birthday)):''}</span></span>
+  ${n&&n.days===0?'<span class="pill b">Heute!</span>':''}${I.chev}</button>`;
+}
+function favBlock(kind,e){
+  const favs=e.questions.filter(q=>q.fav).slice(0,3);
+  let h='';
+  for(let i=0;i<3;i++){
+    const q=favs[i];
+    h+=q?`<div class="fav"><span class="n">${i+1}</span><span class="txt">${esc(q.text)}</span><button class="ib on" data-act="fav" data-kind="${kind}" data-id="${esc(e.id)}" data-q="${esc(q.id)}" aria-label="Favorit entfernen">${I.star}</button></div>`
+       :`<div class="fav slot"><span class="n">${i+1}</span><span class="txt">Freier Platz – tippe bei einer Frage auf den Stern.</span></div>`;
+  }
+  return `<section class="sec"><h2>Top 3 Favoriten</h2><div class="favs">${h}</div></section>`;
+}
+function qList(kind,e,title){
+  const qs=e.questions;
+  return `<section class="sec"><div class="sec-head"><h2>${title} (${qs.length})</h2><button class="btn" data-act="add-q" data-kind="${kind}" data-id="${esc(e.id)}">${I.plus}Frage</button></div>
+  ${qs.length?`<div class="list">${qs.map(q=>qItem(kind,e.id,q)).join('')}</div>`:`<div class="empty">Noch keine Fragen. Sammle hier, was du ${kind==='group'?'dieser Gruppe':'dieser Person'} stellen willst.</div>`}</section>`;
+}
+function qItem(kind,id,q){
+  return `<div class="q ${q.asked?'asked':''}">
+    <button class="ib chk ${q.asked?'on':''}" data-act="asked" data-kind="${kind}" data-id="${esc(id)}" data-q="${esc(q.id)}" aria-label="${q.asked?'Als offen markieren':'Als gestellt markieren'}">${q.asked?I.chkOn:I.chk}</button>
+    <button class="txt" style="text-align:left" data-act="edit-q" data-kind="${kind}" data-id="${esc(id)}" data-q="${esc(q.id)}">${esc(q.text)}${q.note?`<span class="from">${esc(q.note)}</span>`:''}${q.due&&!q.asked?`<span class="from" style="color:var(--star);font-weight:600">Nachfragen: ${esc(fmtShort(q.due))}</span>`:''}</button>
+    <button class="ib ${q.fav?'on':''}" data-act="fav" data-kind="${kind}" data-id="${esc(id)}" data-q="${esc(q.id)}" aria-label="${q.fav?'Favorit entfernen':'Als Favorit markieren'}">${q.fav?I.star:I.starO}</button>
+  </div>`;
+}
+function fieldList(kind,e){
+  return `<section class="sec"><div class="sec-head"><h2>Infofelder</h2><button class="btn" data-act="add-f" data-kind="${kind}" data-id="${esc(e.id)}">${I.plus}Info</button></div>
+  ${e.fields.length?`<div class="list">${e.fields.map(f=>`<button class="kv" data-act="edit-f" data-kind="${kind}" data-id="${esc(e.id)}" data-f="${esc(f.id)}"><span class="k">${esc(f.label)}</span><span class="v">${esc(f.value)}</span></button>`).join('')}</div>`
+   :`<div class="empty">Zum Beispiel Lieblingsessen, Hobbys, Wohnort oder Kinder.</div>`}</section>`;
+}
+function groupView(g){
+  const people=S.people.filter(p=>p.groupId===g.id);
+  return `<button class="back" data-act="home">${I.back}Start</button>
+  <header class="title-row"><div style="min-width:0"><h1 style="overflow-wrap:anywhere">${esc(g.name)}</h1><div class="sub">Gruppe · ${people.length} ${people.length===1?'Person':'Personen'}</div></div>
+  <button class="btn" data-act="edit-group" data-id="${esc(g.id)}" aria-label="Gruppe bearbeiten">${I.edit}</button></header>
+  ${favBlock('group',g)}
+  <section class="sec"><div class="sec-head"><h2>Personen</h2><button class="btn" data-act="add-person" data-id="${esc(g.id)}">${I.plus}Person</button></div>
+  ${people.length?`<div class="list">${people.map(personRow).join('')}</div>`:`<div class="empty">Noch niemand in dieser Gruppe.</div>`}</section>
+  ${qList('group',g,'Fragen an die Gruppe')}
+  ${fieldList('group',g)}`;
+}
+function personView(p){
+  const g=grp(p.groupId), n=nextBday(p.birthday);
+  const gq=g?g.questions:[];
+  return `<button class="back" data-act="${g?'open-group':'home'}" data-id="${g?esc(g.id):''}">${I.back}${g?esc(g.name):'Start'}</button>
+  <header class="title-row"><div style="min-width:0"><h1 style="overflow-wrap:anywhere">${esc(p.name)}</h1>
+  <div class="sub">${g?`<span class="pill">${esc(g.name)}</span>`:''}${p.birthday?`<span style="display:inline-flex;gap:5px;align-items:center">${I.cake}${esc(fmtB(p.birthday))}</span>`:'<span>Kein Geburtstag eingetragen</span>'}
+  ${n?(n.days===0?'<span class="pill b">Heute Geburtstag!</span>':`<span class="pill b">in ${n.days} ${n.days===1?'Tag':'Tagen'}${n.age!=null?' · wird '+n.age:''}</span>`):''}</div></div>
+  <button class="btn" data-act="edit-person" data-id="${esc(p.id)}" aria-label="Person bearbeiten">${I.edit}</button></header>
+  <div><button class="btn solid" data-act="cheat" data-id="${esc(p.id)}">Spickzettel öffnen</button></div>
+  <section class="sec"><h2>Letztes Gespräch</h2>
+  <button class="last" data-act="edit-last" data-id="${esc(p.id)}">${p.lastTalk||p.lastNote
+    ?`<span class="d">${p.lastTalk?esc(new Date(p.lastTalk+'T00:00').toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'}))+sinceTxt(p.lastTalk):'Datum offen'}</span><span class="v">${esc(p.lastNote||'Keine Notiz')}</span>`
+    :`<span class="d">Noch nichts notiert. Tippe hier und halte fest, worüber ihr gesprochen habt – das ist dein Einstieg fürs nächste Mal.</span>`}</button></section>
+  ${p.special?topicsSection(p):''}
+  ${datesSection(p)}
+  ${favBlock('person',p)}
+  ${qList('person',p,'Fragen')}
+  ${fieldList('person',p)}
+  ${gq.length?`<section class="sec"><h2>Fragen der Gruppe ${esc(g.name)}</h2><div class="list">${gq.map(q=>`<div class="q ${q.asked?'asked':''}"><span class="txt">${esc(q.text)}</span>${q.fav?`<span class="ib on">${I.star}</span>`:''}</div>`).join('')}</div></section>`:''}`;
+}
+
+function datesSection(p){
+  return `<section class="sec"><div class="sec-head"><h2>Termine</h2><button class="btn" data-act="add-d" data-id="${esc(p.id)}">${I.plus}Termin</button></div>
+  ${p.dates.length?`<div class="list">${p.dates.map(d=>{const n=nextDate(d.date,d.yearly!==false);return `<button class="row" data-act="edit-d" data-id="${esc(p.id)}" data-d="${esc(d.id)}"><span class="main"><span class="t">${esc(d.label)}</span><br><span class="s">${esc(fmtB(d.date))}${d.yearly!==false?' · jährlich':' · einmalig'}</span></span>${n?`<span class="daysto">${n.days===0?'Heute':n.days+'<small>'+(n.days===1?'Tag':'Tage')+'</small>'}</span>`:'<span class="s">vorbei</span>'}</button>`}).join('')}</div>`
+   :`<div class="empty">Zum Beispiel Jahrestag, Jobstart, Umzug oder eine Prüfung. Termine in den nächsten 30 Tagen erscheinen auf der Startseite.</div>`}</section>`;
+}
+const lastNoteOf=t=>t.notes.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0];
+function topicsSection(p){
+  return `<section class="sec"><div class="sec-head"><h2>Themen</h2><button class="btn" data-act="add-topic" data-id="${esc(p.id)}">${I.plus}Thema</button></div>
+  ${p.topics.length?`<div class="list">${p.topics.map(t=>{const l=lastNoteOf(t);return `<button class="row" data-act="open-topic" data-id="${esc(t.id)}"><span class="main"><span class="t">${esc(t.name)}</span><br><span class="s">${t.notes.length} ${t.notes.length===1?'Notiz':'Notizen'}${l&&l.date?' · zuletzt '+esc(fmtShort(l.date)):''}${t.questions.length?' · '+t.questions.length+(t.questions.length===1?' Frage':' Fragen'):''}</span></span>${I.chev}</button>`}).join('')}</div>`
+   :`<div class="empty">Lege Themen an, über die ihr sprecht. In jedem Thema notierst du mit Datum, was ihr besprochen habt, und sammelst Fragen dazu.</div>`}</section>`;
+}
+function topicView(x){
+  const p=x.p,t=x.t, notes=t.notes.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  return `<button class="back" data-act="open-person" data-id="${esc(p.id)}">${I.back}${esc(p.name)}</button>
+  <header class="title-row"><div style="min-width:0"><h1 style="overflow-wrap:anywhere">${esc(t.name)}</h1><div class="sub">Thema mit ${esc(p.name)}</div></div>
+  <button class="btn" data-act="edit-topic" data-id="${esc(t.id)}" aria-label="Thema bearbeiten">${I.edit}</button></header>
+  <section class="sec"><div class="sec-head"><h2>Worüber wir gesprochen haben</h2><button class="btn" data-act="add-note" data-id="${esc(t.id)}">${I.plus}Notiz</button></div>
+  ${notes.length?`<div class="list">${notes.map((n,i)=>`<button class="last" style="border:0;border-radius:0;${i?'border-top:1px solid var(--line)':''}" data-act="edit-note" data-id="${esc(t.id)}" data-n="${esc(n.id)}"><span class="d">${esc(n.date?fmtShort(n.date)+sinceTxt(n.date):'ohne Datum')}</span><span class="v">${esc(n.text)}</span></button>`).join('')}</div>`
+   :`<div class="empty">Noch keine Notizen. Tippe auf „Notiz“ und halte fest, was ihr besprochen habt.</div>`}</section>
+  ${qList('topic',t,'Fragen zu diesem Thema')}`;
+}
+function cheatView(p){
+  const g=grp(p.groupId), n=nextBday(p.birthday);
+  const due=dueList().filter(x=>x.e===p||(x.kind==='topic'&&p.topics.includes(x.e)));
+  const dueIds=new Set(due.map(x=>x.q.id));
+  const favs=p.questions.filter(q=>q.fav).slice(0,3);
+  const open=p.questions.filter(q=>!q.fav&&!q.asked&&!dueIds.has(q.id));
+  const gf=g?g.questions.filter(q=>q.fav&&!q.asked):[];
+  const evs=p.dates.map(d=>({d,n:nextDate(d.date,d.yearly!==false)})).filter(x=>x.n&&x.n.days<=30);
+  const recent=p.topics.map(t=>({t,l:lastNoteOf(t)})).filter(x=>x.l).sort((a,b)=>String(b.l.date).localeCompare(String(a.l.date))).slice(0,5);
+  const cq=(kind,id,q,num)=>`<div class="cq">${num?`<span class="n">${num}</span>`:`<button class="ib chk" data-act="asked" data-kind="${kind}" data-id="${esc(id)}" data-q="${esc(q.id)}" aria-label="Als gestellt markieren">${I.chk}</button>`}<span class="txt">${esc(q.text)}</span></div>`;
+  let b='';
+  if(p.lastNote)b+=`<div class="cblock last"><h2>Letztes Gespräch${p.lastTalk?esc(sinceTxt(p.lastTalk)):''}</h2><div style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(p.lastNote)}</div></div>`;
+  if(recent.length)b+=`<div class="cblock"><h2>Zuletzt besprochen</h2>${recent.map(x=>`<div class="cq"><span class="txt"><span style="color:var(--muted)">${esc(x.t.name)}:</span> <span style="font-weight:500">${esc(x.l.text)}</span></span></div>`).join('')}</div>`;
+  if(due.length)b+=`<div class="cblock hot"><h2>Jetzt nachfragen</h2>${due.map(x=>cq(x.kind,x.e.id,x.q)).join('')}</div>`;
+  if(favs.length)b+=`<div class="cblock"><h2>Top 3</h2>${favs.map((q,i)=>cq('person',p.id,q,i+1)).join('')}</div>`;
+  if(open.length)b+=`<div class="cblock"><h2>Weitere offene Fragen</h2>${open.map(q=>cq('person',p.id,q)).join('')}</div>`;
+  if(p.fields.length)b+=`<div class="cblock"><h2>Gut zu wissen</h2>${p.fields.map(f=>`<div class="kv" style="padding:8px 0"><span class="k">${esc(f.label)}</span><span class="v">${esc(f.value)}</span></div>`).join('')}</div>`;
+  if(gf.length)b+=`<div class="cblock"><h2>Aus der Gruppe ${esc(g.name)}</h2>${gf.map(q=>cq('group',g.id,q)).join('')}</div>`;
+  const st=S.smalltalk.filter(t=>t.trim());
+  if(st.length)b+=`<div class="cblock"><h2>Small Talk</h2>${st.map(t=>`<div class="cq"><span class="txt" style="font-weight:500">${esc(t)}</span></div>`).join('')}</div>`;
+  if(!b)b=`<div class="empty">Für ${esc(p.name)} ist noch nichts vorbereitet. Lege Fragen, Infos oder eine Notiz zum letzten Gespräch an.</div>`;
+  return `<button class="back" data-act="open-person" data-id="${esc(p.id)}">${I.back}Zurück</button>
+  <div class="cheat"><div><h1 style="overflow-wrap:anywhere">${esc(p.name)}</h1><div class="sub">${g?`<span class="pill">${esc(g.name)}</span>`:''}${n?`<span class="pill b">${n.days===0?'Heute Geburtstag!':'Geburtstag in '+n.days+(n.days===1?' Tag':' Tagen')}</span>`:''}${evs.map(x=>`<span class="pill b">${esc(x.d.label)}: ${x.n.days===0?'heute':'in '+x.n.days+(x.n.days===1?' Tag':' Tagen')}</span>`).join('')}</div></div>${b}</div>`;
+}
+
+/* ---------- sheets ---------- */
+const root=document.getElementById('sheetRoot');
+let onSave=null,onDel=null;
+function openSheet(title,fieldsHtml,save,del,hint){
+  onSave=save;onDel=del;
+  root.innerHTML=`<div class="scrim" data-act="close-scrim"><form class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="${esc(title)}">
+   <h3>${esc(title)}</h3>${fieldsHtml}${hint?`<div class="hint">${hint}</div>`:''}
+   <div id="confirmBox" hidden class="empty" style="border-style:solid;border-color:var(--danger)">Wirklich löschen? Das lässt sich nicht rückgängig machen.<div style="margin-top:10px;display:flex;gap:8px"><button type="button" class="btn danger" data-act="del-yes">Ja, löschen</button><button type="button" class="btn ghost" data-act="del-no">Abbrechen</button></div></div>
+   <div class="actions">${del?`<button type="button" class="btn danger" data-act="del-ask">Löschen</button>`:''}<div class="r"><button type="button" class="btn ghost" data-act="close">Abbrechen</button><button type="submit" class="btn solid">Speichern</button></div></div>
+  </form></div>`;
+  const f=root.querySelector('input,textarea');if(f)setTimeout(()=>f.focus(),60);
+}
+function closeSheet(){root.innerHTML='';onSave=onDel=null}
+const val=id=>{const e=document.getElementById(id);return e?e.value.trim():''};
+function fld(id,label,value,type){
+  if(type==='textarea')return `<div class="fld"><label for="${id}">${label}</label><textarea id="${id}">${esc(value)}</textarea></div>`;
+  return `<div class="fld"><label for="${id}">${label}</label><input id="${id}" type="${type||'text'}" value="${esc(value)}" autocomplete="off"></div>`;
+}
+function groupSelect(sel){
+  return `<div class="fld"><label for="f-grp">Gruppe</label><select id="f-grp"><option value="">Ohne Gruppe</option>${S.groups.map(g=>`<option value="${esc(g.id)}" ${g.id===sel?'selected':''}>${esc(g.name)}</option>`).join('')}</select></div>`;
+}
+
+function sheetGroup(g){
+  openSheet(g?'Gruppe bearbeiten':'Neue Gruppe',fld('f-name','Name der Gruppe',g?g.name:''),()=>{
+    const name=val('f-name');if(!name)return toast('Bitte einen Namen eingeben.');
+    if(g)g.name=name;else{const ng={id:uid(),name,fields:[],questions:[]};S.groups.push(ng);view={name:'group',id:ng.id}}
+    return true;
+  },g?()=>{S.people.forEach(p=>{if(p.groupId===g.id)p.groupId=''});S.groups=S.groups.filter(x=>x!==g);view={name:'home'}}:null,
+  g?'Beim Löschen bleiben die Personen erhalten und stehen dann unter „Ohne Gruppe“.':'');
+}
+function sheetPerson(p,groupId){
+  openSheet(p?'Person bearbeiten':'Neue Person',
+    fld('f-name','Name',p?p.name:'')+fld('f-bday','Geburtstag (optional)',p?p.birthday:'','date')+(p&&p.special?'':groupSelect(p?p.groupId:groupId)),()=>{
+    const name=val('f-name');if(!name)return toast('Bitte einen Namen eingeben.');
+    const b=val('f-bday'), gid=val('f-grp');
+    if(p){p.name=name;p.birthday=b;p.groupId=gid}
+    else{const np={id:uid(),name,birthday:b,groupId:gid,fields:[],questions:[]};S.people.push(np);view={name:'person',id:np.id}}
+    return true;
+  },p?()=>{S.people=S.people.filter(x=>x!==p);view=p.groupId&&grp(p.groupId)?{name:'group',id:p.groupId}:{name:'home'}}:null,
+  'Ohne Jahr bekannt? Wähle irgendein Jahr – dann wird nur das Alter falsch angezeigt.');
+}
+function sheetQ(kind,id,qid){
+  const e=ent(kind,id);if(!e)return;const q=qid?e.questions.find(x=>x.id===qid):null;
+  openSheet(q?'Frage bearbeiten':'Neue Frage',fld('f-q','Frage',q?q.text:'','textarea')+fld('f-note','Notiz / Antwort (optional)',q?q.note||'':'')
+    +fld('f-due','Nachfragen am (optional)',q?q.due||'':'','date')
+    +`<div style="display:flex;gap:6px;flex-wrap:wrap">${[[7,'In 1 Woche'],[14,'In 2 Wochen'],[30,'In 1 Monat']].map(x=>`<button type="button" class="btn" data-act="due-quick" data-days="${x[0]}">${x[1]}</button>`).join('')}<button type="button" class="btn ghost" data-act="due-clear">Kein Datum</button></div>`,()=>{
+    const text=val('f-q');if(!text)return toast('Bitte eine Frage eingeben.');
+    const note=val('f-note'), due=val('f-due');
+    if(q){if(q.due!==due&&due)q.asked=false;q.text=text;q.note=note;q.due=due}else e.questions.push({id:uid(),text,note,due,fav:false,asked:false});
+    return true;
+  },q?()=>{e.questions=e.questions.filter(x=>x!==q)}:null);
+}
+function sheetF(kind,id,fid){
+  const e=ent(kind,id);if(!e)return;const f=fid?e.fields.find(x=>x.id===fid):null;
+  openSheet(f?'Info bearbeiten':'Neues Infofeld',fld('f-l','Bezeichnung',f?f.label:'')+fld('f-v','Inhalt',f?f.value:'','textarea'),()=>{
+    const label=val('f-l'),value=val('f-v');if(!label)return toast('Bitte eine Bezeichnung eingeben.');
+    if(f){f.label=label;f.value=value}else e.fields.push({id:uid(),label,value});
+    return true;
+  },f?()=>{e.fields=e.fields.filter(x=>x!==f)}:null);
+}
+
+const todayIso=()=>isoOf(today());
+function sheetD(p,did){
+  const d=did?p.dates.find(x=>x.id===did):null;
+  openSheet(d?'Termin bearbeiten':'Neuer Termin',fld('f-dl','Was?',d?d.label:'')+fld('f-dd','Datum',d?d.date:'','date')
+    +`<label class="chkrow"><input type="checkbox" id="f-yr" ${!d||d.yearly!==false?'checked':''}>Jedes Jahr wiederholen</label>`,()=>{
+    const label=val('f-dl'),date=val('f-dd'),yearly=document.getElementById('f-yr').checked;
+    if(!label)return toast('Bitte eintragen, was für ein Termin das ist.');
+    if(!date)return toast('Bitte ein Datum wählen.');
+    if(d){d.label=label;d.date=date;d.yearly=yearly}else p.dates.push({id:uid(),label,date,yearly});
+    return true;
+  },d?()=>{p.dates=p.dates.filter(x=>x!==d)}:null,'Bei jährlichen Terminen zeigt die App, wie viele Jahre es her ist.');
+}
+function sheetTopic(p,t){
+  openSheet(t?'Thema bearbeiten':'Neues Thema',fld('f-tn','Name des Themas',t?t.name:''),()=>{
+    const name=val('f-tn');if(!name)return toast('Bitte einen Namen eingeben.');
+    if(t)t.name=name;else{const nt={id:uid(),name,notes:[],questions:[]};p.topics.push(nt);view={name:'topic',id:nt.id}}
+    return true;
+  },t?()=>{p.topics=p.topics.filter(x=>x!==t);view={name:'person',id:p.id}}:null);
+}
+function sheetNote(t,nid){
+  const n=nid?t.notes.find(x=>x.id===nid):null;
+  openSheet(n?'Notiz bearbeiten':'Neue Notiz zu '+t.name,fld('f-nd','Wann?',n?n.date:todayIso(),'date')+fld('f-nt','Worüber habt ihr gesprochen?',n?n.text:'','textarea'),()=>{
+    const text=val('f-nt');if(!text)return toast('Bitte etwas notieren.');
+    if(n){n.date=val('f-nd');n.text=text}else t.notes.push({id:uid(),date:val('f-nd'),text});
+    return true;
+  },n?()=>{t.notes=t.notes.filter(x=>x!==n)}:null);
+}
+function sheetST(){
+  openSheet('Small-Talk-Fragen',[0,1,2,3,4].map(i=>fld('f-st'+i,'Frage '+(i+1),S.smalltalk[i]||'')).join(''),()=>{
+    S.smalltalk=[0,1,2,3,4].map(i=>val('f-st'+i));stPick=-1;return true;
+  },null,'Leere Felder werden auf der Startseite ausgeblendet.');
+}
+function sheetLast(p){
+  const t=today(),pad=n=>String(n).padStart(2,'0');
+  openSheet('Letztes Gespräch mit '+p.name,fld('f-ld','Wann?',p.lastTalk||`${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(t.getDate())}`,'date')+fld('f-ln','Worüber habt ihr gesprochen? Was willst du beim nächsten Mal aufgreifen?',p.lastNote,'textarea'),()=>{
+    p.lastTalk=val('f-ld');p.lastNote=val('f-ln');return true;
+  },null);
+}
+
+/* ---------- toast ---------- */
+let tt;function toast(m){const t=document.getElementById('toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2600);return false}
+
+/* ---------- starter groups (added once per account) ---------- */
+function ensureSeed(){
+  if(S.seed>=1)return;
+  ['Golf','Darts','Freunde','Familie','Arbeit'].forEach(n=>{
+    if(!S.groups.some(g=>g.name.trim().toLowerCase()===n.toLowerCase()))S.groups.push({id:uid(),name:n,fields:[],questions:[]});
+  });
+  if(!S.people.some(p=>p.special))S.people.push({id:uid(),name:'Kathi',special:true,groupId:'',birthday:'',lastTalk:'',lastNote:'',dates:[],topics:[],fields:[],questions:[]});
+  S.seed=1;commit();
+}
+
+/* ---------- demo ---------- */
+function demo(){
+  const y=new Date().getFullYear(), t=today();
+  const pad=n=>String(n).padStart(2,'0');
+  const d=(off,yr)=>{const x=new Date(t);x.setDate(x.getDate()+off);return `${yr}-${pad(x.getMonth()+1)}-${pad(x.getDate())}`};
+  const g1={id:uid(),name:'Familie (Beispiel)',fields:[{id:uid(),label:'Nächstes Treffen',value:'Weihnachten bei Oma'}],
+    questions:[{id:uid(),text:'Welche Tradition wollen wir dieses Jahr neu einführen?',fav:true},{id:uid(),text:'Wohin soll der nächste gemeinsame Ausflug gehen?',fav:true},{id:uid(),text:'Wer kocht an Silvester?'}]};
+  const g2={id:uid(),name:'Freunde (Beispiel)',fields:[],questions:[{id:uid(),text:'Was war euer schönster Moment dieses Jahr?',fav:true}]};
+  S.groups.push(g1,g2);
+  S.people.push(
+    {id:uid(),name:'Anna Beispiel',groupId:g1.id,birthday:d(0,y-34),fields:[{id:uid(),label:'Lieblingsessen',value:'Lasagne'},{id:uid(),label:'Hobby',value:'Bouldern'}],
+     questions:[{id:uid(),text:'Wie war die Reise nach Portugal?',fav:true},{id:uid(),text:'Was wünschst du dir für das neue Lebensjahr?',fav:true},{id:uid(),text:'Wie läuft es im neuen Job?',fav:true},{id:uid(),text:'Welches Buch liest du gerade?'}]},
+    {id:uid(),name:'Ben Beispiel',groupId:g2.id,birthday:d(9,y-41),fields:[{id:uid(),label:'Kinder',value:'Mia (6), Paul (3)'}],questions:[{id:uid(),text:'Wie geht es dem Knie nach der OP?',fav:true}]}
+  );
+  commit();toast('Beispiele geladen – du kannst sie jederzeit löschen.');
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',ev=>{
+  const b=ev.target.closest('[data-act]');if(!b)return;
+  const a=b.dataset.act, id=b.dataset.id, kind=b.dataset.kind;
+  if(a==='close-scrim'){if(ev.target===b)closeSheet();return}
+  switch(a){
+    case 'home':view={name:'home'};render();scrollTo(0,0);break;
+    case 'open-group':view={name:'group',id};query='';render();scrollTo(0,0);break;
+    case 'open-person':view={name:'person',id};query='';render();scrollTo(0,0);break;
+    case 'add-group':sheetGroup(null);break;
+    case 'edit-group':sheetGroup(grp(id));break;
+    case 'add-person':sheetPerson(null,id);break;
+    case 'edit-person':sheetPerson(per(id));break;
+    case 'add-q':sheetQ(kind,id);break;
+    case 'edit-q':sheetQ(kind,id,b.dataset.q);break;
+    case 'add-f':sheetF(kind,id);break;
+    case 'edit-f':sheetF(kind,id,b.dataset.f);break;
+    case 'demo':demo();break;
+    case 'edit-st':sheetST();break;
+    case 'cheat':view={name:'cheat',id};render();scrollTo(0,0);break;
+    case 'open-topic':view={name:'topic',id};render();scrollTo(0,0);break;
+    case 'add-d':{const p=per(id);if(p)sheetD(p);break}
+    case 'edit-d':{const p=per(id);if(p)sheetD(p,b.dataset.d);break}
+    case 'add-topic':{const p=per(id);if(p)sheetTopic(p);break}
+    case 'edit-topic':{const x=findTopic(id);if(x)sheetTopic(x.p,x.t);break}
+    case 'add-note':{const x=findTopic(id);if(x)sheetNote(x.t);break}
+    case 'edit-note':{const x=findTopic(id);if(x)sheetNote(x.t,b.dataset.n);break}
+    case 'due-quick':{const d=today();d.setDate(d.getDate()+Number(b.dataset.days));const f=document.getElementById('f-due');if(f)f.value=isoOf(d);break}
+    case 'due-clear':{const f=document.getElementById('f-due');if(f)f.value='';break}
+    case 'st-random':{const idx=S.smalltalk.map((t,i)=>t.trim()?i:-1).filter(i=>i>=0&&i!==stPick);if(idx.length){stPick=idx[Math.floor(Math.random()*idx.length)];render()}break}
+    case 'edit-last':{const p=per(id);if(p)sheetLast(p);break}
+    case 'fav':{const e=ent(kind,id);const q=e&&e.questions.find(x=>x.id===b.dataset.q);if(!q)break;
+      if(!q.fav&&e.questions.filter(x=>x.fav).length>=3){toast('Es gibt schon 3 Favoriten. Entferne zuerst einen Stern.');break}
+      q.fav=!q.fav;commit();break}
+    case 'asked':{const e=ent(kind,id);const q=e&&e.questions.find(x=>x.id===b.dataset.q);if(!q)break;q.asked=!q.asked;commit();break}
+    case 'close':closeSheet();break;
+    case 'del-ask':document.getElementById('confirmBox').hidden=false;break;
+    case 'del-no':document.getElementById('confirmBox').hidden=true;break;
+    case 'del-yes':if(onDel){onDel();closeSheet();commit();toast('Gelöscht.')}break;
+  }
+});
+document.addEventListener('submit',ev=>{
+  if(ev.target.id!=='sheet')return;ev.preventDefault();
+  if(onSave&&onSave()){closeSheet();commit();scrollTo(0,0)}
+});
+document.addEventListener('input',ev=>{
+  if(ev.target.id==='q-search'){query=ev.target.value;render();const s=document.getElementById('q-search');if(s){s.focus();s.setSelectionRange(query.length,query.length)}}
+});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&root.innerHTML)closeSheet()});
+
+loadLocal();render();initStore().then(ok=>{if(!ok)ensureSeed()});
+})();
+</script>
+
+</body>
+</html>
