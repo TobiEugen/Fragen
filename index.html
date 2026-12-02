@@ -66,6 +66,36 @@ h2{font-size:.78rem;font-weight:600;font-family:var(--f-body);text-transform:upp
 .pill{font-size:.75rem;font-weight:600;padding:3px 9px;border-radius:99px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
 .pill.b{background:var(--bday-soft);color:var(--bday)}
 .pill.due{background:var(--star-soft);color:var(--star)}
+.top-r{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.cal{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:8px 8px 10px}
+.cal-head{display:flex;justify-content:space-between;align-items:center;padding:2px 2px 6px}
+.cal-title{font-family:var(--f-display);font-weight:800;font-size:1.15rem;padding:6px 10px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+.cal-wd{font-size:.7rem;color:var(--muted);text-align:center;padding:4px 0;font-weight:600}
+.cal-d{aspect-ratio:1;max-width:100%;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-weight:600;font-variant-numeric:tabular-nums}
+.cal-d.out{color:var(--muted);opacity:.45}
+.cal-d.today{color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.cal-d.sel{background:var(--accent);color:var(--accent-ink);box-shadow:none;opacity:1}
+.dots{display:flex;gap:3px;height:5px}
+.dots i{width:5px;height:5px;border-radius:50%;background:var(--accent)}
+.dots i.b{background:var(--bday)}
+.cal-d.sel .dots i{background:var(--accent-ink)}
+.dbadge{width:46px;flex:none;text-align:center;border-radius:10px;background:var(--accent-soft);color:var(--accent);padding:5px 0;line-height:1.1}
+.dbadge b{display:block;font-family:var(--f-display);font-size:1.2rem}
+.dbadge small{font-size:.66rem;text-transform:uppercase;letter-spacing:.04em;font-weight:600}
+.pcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:4px}
+.pcard-h{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.pcard-h .main{flex:1;min-width:0;text-align:left} .pcard-h .t{font-weight:700} .pcard-h .s{color:var(--muted);font-size:.84rem;overflow-wrap:anywhere}
+.sublbl{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600;margin-top:8px}
+.sublbl+.cq{border-top:0}
+.pcard .cq .txt{font-weight:500}
+.cq .txt.done{color:var(--muted);text-decoration:line-through}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px} .two>.fld{min-width:0}
+.pick-list{display:flex;flex-direction:column;max-height:38vh;overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.pk{display:flex;gap:10px;align-items:center;padding:10px 12px;border-top:1px solid var(--line);cursor:pointer}
+.pk:first-child{border-top:0}
+.pk input{width:20px;height:20px;accent-color:var(--accent);flex:none}
+.pk .nm{font-weight:600;min-width:0;overflow-wrap:anywhere} .pk .s{margin-left:auto;color:var(--muted);font-size:.82rem}
 .remind{display:flex;gap:12px;align-items:center;padding:13px 14px;border-radius:var(--r);background:var(--star-soft);text-align:left;width:100%;min-width:0}
 .remind .main{flex:1;min-width:0} .remind .t{font-weight:700} .remind .s{color:var(--muted);font-size:.86rem}
 .backup{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:12px}
@@ -177,12 +207,13 @@ const I={
  edit:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
  chk:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/></svg>',
  chkOn:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="currentColor" stroke="none"/><path d="M8 12.5l3 3 5-6" stroke="var(--surface)" stroke-width="2.4"/></svg>',
+ cal:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
  cake:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21h16M5 21v-7a2 2 0 012-2h10a2 2 0 012 2v7M5 16c2 1.3 3.5 1.3 5 0s3-1.3 4.5 0 3.5 1.3 4.5 0M12 12V8M12 5.5c.8-.7.8-1.6 0-2.5-.8.9-.8 1.8 0 2.5z"/></svg>'
 };
 /* ---------- state ---------- */
 const LS='fragen-app-v1';
 let S;
-let view={name:'home',id:null}, query='', stPick=-1;
+let view={name:'home',id:null}, query='', stPick=-1, calMonth=null, calSel=null;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const initials=n=>(String(n||'?').trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2)||'?').toUpperCase();
@@ -197,6 +228,7 @@ function norm(d){
   if(d&&Array.isArray(d.smalltalk))o.smalltalk=[0,1,2,3,4].map(i=>{const t=String(d.smalltalk[i]??'');return ST_DEFAULT.includes(t)?'':t});
   if(d&&Array.isArray(d.groups))o.groups=d.groups.map(g=>({id:String(g.id),name:String(g.name||''),fields:arr(g.fields),questions:arr(g.questions)}));
   if(d&&Array.isArray(d.people))o.people=d.people.map(p=>({id:String(p.id),name:String(p.name||''),groupId:p.groupId?String(p.groupId):'',birthday:String(p.birthday||''),lastTalk:String(p.lastTalk||''),lastNote:String(p.lastNote||''),dates:arr(p.dates),special:!!p.special,topics:topicsOf(p.topics),fields:arr(p.fields),questions:arr(p.questions)}));
+  o.meetings=Array.isArray(d&&d.meetings)?d.meetings.filter(m=>m&&typeof m==='object').map(m=>({id:String(m.id||uid()),date:String(m.date||''),time:String(m.time||''),title:String(m.title||''),place:String(m.place||''),notes:String(m.notes||''),personIds:Array.isArray(m.personIds)?m.personIds.map(String):[]})):[];
   return o;
 }
 S=norm(null);
@@ -287,14 +319,16 @@ function render(){
   if(view.name==='group'&&!grp(view.id))view={name:'home'};
   if((view.name==='person'||view.name==='cheat')&&!per(view.id))view={name:'home'};
   if(view.name==='topic'&&!findTopic(view.id))view={name:'home'};
+  if(view.name==='meeting'&&!mtg(view.id))view={name:'calendar'};
   app.innerHTML=view.name==='group'?groupView(grp(view.id)):view.name==='person'?personView(per(view.id))
-    :view.name==='topic'?topicView(findTopic(view.id)):view.name==='cheat'?cheatView(per(view.id)):homeView();
+    :view.name==='topic'?topicView(findTopic(view.id)):view.name==='cheat'?cheatView(per(view.id))
+    :view.name==='calendar'?calendarView():view.name==='meeting'?meetingView(mtg(view.id)):homeView();
 }
 function homeView(){
   const t=today();
   const withB=S.people.map(p=>({p,n:nextBday(p.birthday)})).filter(x=>x.n).sort((a,b)=>a.n.days-b.n.days);
   const todays=withB.filter(x=>x.n.days===0), soon=withB.filter(x=>x.n.days>0&&x.n.days<=30);
-  let h=`<header class="top"><div><h1>Fragen</h1><div class="date">${t.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})}</div></div>${syncHtml()}</header>`;
+  let h=`<header class="top"><div><h1>Fragen</h1><div class="date">${t.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})}</div></div><div class="top-r">${syncHtml()}<button class="btn" data-act="calendar">${I.cal}Kalender</button></div></header>`;
   const bd=backupAgeDays();
   if(!docRef&&!query&&hasData()&&(bd===null||bd>=14))h+=`<button class="remind" data-act="backup"><span class="main"><span class="t">${bd===null?'Noch keine Sicherung':'Letzte Sicherung vor '+bd+' Tagen'}</span><br><span class="s">Deine Daten liegen nur in diesem Browser. Tippe hier, um eine Sicherung zu speichern.</span></span>${I.chev}</button>`;
   h+=todays.map(x=>bdayCard(x.p,x.n)).join('');
@@ -303,6 +337,8 @@ function homeView(){
     <button class="ib chk" data-act="asked" data-kind="${x.kind}" data-id="${esc(x.e.id)}" data-q="${esc(x.q.id)}" aria-label="Als gestellt markieren">${I.chk}</button>
     <button class="txt" style="text-align:left" data-act="open-${x.kind}" data-id="${esc(x.e.id)}">${esc(x.q.text)}<span class="from">${esc(x.label)}</span></button>
     ${duePill(x.days)}</div>`).join('')}</div></section>`;
+  const nextM=query?[]:S.meetings.filter(m=>{const d=daysUntil(m.date);return d!==null&&d>=0&&d<=14}).sort(byDate);
+  if(nextM.length)h+=`<section class="sec"><div class="sec-head"><h2>Nächste Treffen</h2><button class="btn ghost" data-act="calendar">Alle</button></div><div class="list">${nextM.map(meetingRow).join('')}</div></section>`;
   if(!query)h+=S.people.filter(p=>p.special).map(p=>{
     const r=p.topics.map(t=>({t,l:lastNoteOf(t)})).filter(x=>x.l).sort((a,b)=>String(b.l.date).localeCompare(String(a.l.date)))[0];
     return `<section class="sec"><h2>${esc(p.name)}</h2><button class="heart" data-act="open-person" data-id="${esc(p.id)}"><span class="avatar k">${esc(initials(p.name))}</span>
@@ -352,7 +388,7 @@ function homeView(){
 }
 function hasData(){
   return S.people.some(p=>!p.special||p.questions.length||p.topics.length||p.fields.length||p.dates.length||p.lastNote||p.birthday)
-    ||S.groups.some(g=>g.questions.length||g.fields.length)||S.smalltalk.some(t=>t.trim());
+    ||S.groups.some(g=>g.questions.length||g.fields.length)||S.smalltalk.some(t=>t.trim())||S.meetings.length>0;
 }
 function backupAgeDays(){const t=Date.parse(S.lastBackup);return isNaN(t)?null:Math.max(0,Math.floor((Date.now()-t)/864e5))}
 function bdayCard(p,n){
@@ -391,7 +427,7 @@ function qList(kind,e,title){
 function qItem(kind,id,q){
   return `<div class="q ${q.asked?'asked':''}">
     <button class="ib chk ${q.asked?'on':''}" data-act="asked" data-kind="${kind}" data-id="${esc(id)}" data-q="${esc(q.id)}" aria-label="${q.asked?'Als offen markieren':'Als gestellt markieren'}">${q.asked?I.chkOn:I.chk}</button>
-    <button class="txt" style="text-align:left" data-act="edit-q" data-kind="${kind}" data-id="${esc(id)}" data-q="${esc(q.id)}">${esc(q.text)}${q.note?`<span class="from">${esc(q.note)}</span>`:''}${q.due&&!q.asked?`<span class="from" style="color:var(--star);font-weight:600">Nachfragen: ${esc(fmtShort(q.due))}</span>`:''}</button>
+    <button class="txt" style="text-align:left" data-act="edit-q" data-kind="${kind}" data-id="${esc(id)}" data-q="${esc(q.id)}">${esc(q.text)}${q.note?`<span class="from">${esc(q.note)}</span>`:''}${q.due&&!q.asked?`<span class="from" style="color:var(--star);font-weight:600">${q.meetingId&&mtg(q.meetingId)?'Für Treffen am '+esc(fmtShort(mtg(q.meetingId).date)):'Nachfragen: '+esc(fmtShort(q.due))}</span>`:''}</button>
     <button class="ib ${q.fav?'on':''}" data-act="fav" data-kind="${kind}" data-id="${esc(id)}" data-q="${esc(q.id)}" aria-label="${q.fav?'Favorit entfernen':'Als Favorit markieren'}">${q.fav?I.star:I.starO}</button>
   </div>`;
 }
@@ -424,6 +460,7 @@ function personView(p){
   <button class="last" data-act="edit-last" data-id="${esc(p.id)}">${p.lastTalk||p.lastNote
     ?`<span class="d">${p.lastTalk?esc(new Date(p.lastTalk+'T00:00').toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'}))+sinceTxt(p.lastTalk):'Datum offen'}</span><span class="v">${esc(p.lastNote||'Keine Notiz')}</span>`
     :`<span class="d">Noch nichts notiert. Tippe hier und halte fest, worüber ihr gesprochen habt – das ist dein Einstieg fürs nächste Mal.</span>`}</button></section>
+  ${personMeetings(p)}
   ${p.special?topicsSection(p):''}
   ${datesSection(p)}
   ${favBlock('person',p)}
@@ -478,6 +515,95 @@ function cheatView(p){
   <div class="cheat"><div><h1 style="overflow-wrap:anywhere">${esc(p.name)}</h1><div class="sub">${g?`<span class="pill">${esc(g.name)}</span>`:''}${n?`<span class="pill b">${n.days===0?'Heute Geburtstag!':'Geburtstag in '+n.days+(n.days===1?' Tag':' Tagen')}</span>`:''}${evs.map(x=>`<span class="pill b">${esc(x.d.label)}: ${x.n.days===0?'heute':'in '+x.n.days+(x.n.days===1?' Tag':' Tagen')}</span>`).join('')}</div></div>${b}</div>`;
 }
 
+/* ---------- calendar and meetings ---------- */
+const mtg=id=>S.meetings.find(m=>m.id===id);
+const daysUntil=iso=>{const p=parseB(iso);return p?Math.round((new Date(p.y,p.m-1,p.d)-today())/864e5):null};
+const longDate=iso=>{const p=parseB(iso);return p?new Date(p.y,p.m-1,p.d).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):''};
+const byDate=(a,b)=>(a.date+(a.time||'99')).localeCompare(b.date+(b.time||'99'));
+const mNames=m=>m.personIds.map(per).filter(Boolean).map(p=>p.name).join(', ');
+const meetingsOn=iso=>S.meetings.filter(m=>m.date===iso).sort(byDate);
+function eventsOn(iso){
+  const p=parseB(iso),out=[];if(!p)return out;
+  S.people.forEach(x=>{
+    const b=parseB(x.birthday);if(b&&b.m===p.m&&b.d===p.d)out.push({p:x,label:'Geburtstag'});
+    x.dates.forEach(d=>{const q=parseB(d.date);if(!q)return;if(d.yearly!==false?(q.m===p.m&&q.d===p.d):d.date===iso)out.push({p:x,label:d.label})});
+  });
+  return out;
+}
+function meetingRow(m){
+  const p=parseB(m.date);if(!p)return '';
+  const d=new Date(p.y,p.m-1,p.d);
+  return `<button class="row" data-act="open-meeting" data-id="${esc(m.id)}"><span class="dbadge"><small>${esc(d.toLocaleDateString('de-DE',{weekday:'short'}))}</small><b>${p.d}</b><small>${esc(MONTHS[p.m-1].slice(0,3))}</small></span>
+  <span class="main"><span class="t">${esc(m.title||'Treffen')}</span><br><span class="s">${[m.time?m.time+' Uhr':'',m.place,mNames(m)].filter(Boolean).map(esc).join(' · ')||'Noch niemand eingeladen'}</span></span>${I.chev}</button>`;
+}
+function calendarView(){
+  const t=today(), tIso=isoOf(t);
+  if(!calMonth)calMonth=new Date(t.getFullYear(),t.getMonth(),1);
+  if(!calSel)calSel=tIso;
+  const y=calMonth.getFullYear(),mo=calMonth.getMonth();
+  const off=(new Date(y,mo,1).getDay()+6)%7, dim=new Date(y,mo+1,0).getDate(), cellsN=Math.ceil((off+dim)/7)*7;
+  let cells=['Mo','Di','Mi','Do','Fr','Sa','So'].map(w=>`<span class="cal-wd">${w}</span>`).join('');
+  for(let i=0;i<cellsN;i++){
+    const d=new Date(y,mo,1-off+i), iso=isoOf(d), ms=meetingsOn(iso).length, ev=eventsOn(iso).length;
+    cells+=`<button class="cal-d${d.getMonth()!==mo?' out':''}${iso===tIso?' today':''}${iso===calSel?' sel':''}" data-act="cal-day" data-id="${iso}" aria-label="${esc(d.toLocaleDateString('de-DE',{day:'numeric',month:'long'}))}${ms?', '+ms+' Treffen':''}${ev?', '+ev+' Termin':''}">${d.getDate()}<span class="dots">${ms?'<i></i>':''}${ev?'<i class="b"></i>':''}</span></button>`;
+  }
+  const dayM=meetingsOn(calSel), dayE=eventsOn(calSel);
+  const upcoming=S.meetings.filter(m=>(daysUntil(m.date)??-1)>=0).sort(byDate);
+  return `<button class="back" data-act="home">${I.back}Start</button>
+  <header class="title-row"><h1>Kalender</h1><button class="btn solid" data-act="add-meeting">${I.plus}Treffen</button></header>
+  <div class="cal"><div class="cal-head"><button class="ib" data-act="cal-prev" aria-label="Vorheriger Monat">${I.back}</button>
+  <button class="cal-title" data-act="cal-today">${esc(MONTHS[mo])} ${y}</button>
+  <button class="ib" data-act="cal-next" aria-label="Nächster Monat" style="transform:scaleX(-1)">${I.back}</button></div>
+  <div class="cal-grid">${cells}</div></div>
+  <section class="sec"><div class="sec-head"><h2>${esc(longDate(calSel))}</h2><button class="btn" data-act="add-meeting">${I.plus}Treffen</button></div>
+  ${dayM.length||dayE.length?`<div class="list">${dayM.map(meetingRow).join('')}${dayE.map(e=>`<button class="row" data-act="open-person" data-id="${esc(e.p.id)}"><span class="avatar">${esc(initials(e.p.name))}</span><span class="main"><span class="t">${esc(e.p.name)}</span><br><span class="s">${esc(e.label)}</span></span><span class="pill b">${e.label==='Geburtstag'?'Geburtstag':'Termin'}</span></button>`).join('')}</div>`
+    :`<div class="empty">An diesem Tag ist nichts geplant.</div>`}</section>
+  <section class="sec"><h2>Kommende Treffen</h2>${upcoming.length?`<div class="list">${upcoming.slice(0,30).map(meetingRow).join('')}</div>`:`<div class="empty">Noch keine Treffen geplant. Tippe auf „Treffen“, wähle Datum und Personen, und die passenden Fragen erscheinen automatisch beim Treffen.</div>`}</section>`;
+}
+function personPrep(m,p){
+  const lim=new Date(m.date+'T00:00');
+  const prepared=p.questions.filter(q=>q.meetingId===m.id);
+  const dueQ=[];
+  const addDue=(kind,id,q,label)=>{if(q.asked||!q.due||q.meetingId===m.id)return;const d=new Date(q.due+'T00:00');if(!isNaN(d)&&d<=lim)dueQ.push({kind,id,q,label})};
+  p.questions.forEach(q=>addDue('person',p.id,q));
+  p.topics.forEach(t=>t.questions.forEach(q=>addDue('topic',t.id,q,t.name)));
+  const used=new Set(prepared.concat(dueQ.map(x=>x.q)));
+  const favs=p.questions.filter(q=>q.fav&&!q.asked&&!used.has(q));
+  const open=p.questions.filter(q=>!q.fav&&!q.asked&&!used.has(q)).slice(0,5);
+  const g=grp(p.groupId), gf=g?g.questions.filter(q=>q.fav&&!q.asked):[];
+  const row=(kind,id,q,extra)=>`<div class="cq"><button class="ib chk ${q.asked?'on':''}" data-act="asked" data-kind="${kind}" data-id="${esc(id)}" data-q="${esc(q.id)}" aria-label="${q.asked?'Als offen markieren':'Als gestellt markieren'}">${q.asked?I.chkOn:I.chk}</button><span class="txt${q.asked?' done':''}">${esc(q.text)}${extra?`<span class="from">${esc(extra)}</span>`:''}</span></div>`;
+  const any=prepared.length||dueQ.length||favs.length||open.length||gf.length;
+  const last=p.lastNote?(p.lastNote.length>80?p.lastNote.slice(0,80)+' …':p.lastNote):'';
+  return `<section class="pcard"><div class="pcard-h"><span class="avatar${p.special?' k':''}">${esc(initials(p.name))}</span>
+  <button class="main" data-act="open-person" data-id="${esc(p.id)}"><span class="t">${esc(p.name)}</span><br><span class="s">${last?'Zuletzt '+esc(sinceTxt(p.lastTalk).replace(' · ',''))+': '+esc(last):'Noch kein Gespräch notiert'}</span></button>
+  <button class="btn" data-act="prep-q" data-id="${esc(m.id)}" data-p="${esc(p.id)}" aria-label="Frage für ${esc(p.name)} vorbereiten">${I.plus}</button></div>
+  ${prepared.length?`<div class="sublbl">Für dieses Treffen vorbereitet</div>${prepared.map(q=>row('person',p.id,q)).join('')}`:''}
+  ${dueQ.length?`<div class="sublbl">Nachfragen</div>${dueQ.map(x=>row(x.kind,x.id,x.q,x.label)).join('')}`:''}
+  ${favs.length?`<div class="sublbl">Top 3</div>${favs.map(q=>row('person',p.id,q)).join('')}`:''}
+  ${open.length?`<div class="sublbl">Weitere offene Fragen</div>${open.map(q=>row('person',p.id,q)).join('')}`:''}
+  ${gf.length?`<div class="sublbl">Aus der Gruppe ${esc(g.name)}</div>${gf.map(q=>row('group',g.id,q)).join('')}`:''}
+  ${any?'':'<div class="hint">Noch keine Fragen. Tippe auf +, um eine Frage für dieses Treffen vorzubereiten.</div>'}
+  </section>`;
+}
+function meetingView(m){
+  const ps=m.personIds.map(per).filter(Boolean), dd=daysUntil(m.date);
+  return `<button class="back" data-act="calendar">${I.back}Kalender</button>
+  <header class="title-row"><div style="min-width:0"><h1 style="overflow-wrap:anywhere">${esc(m.title||'Treffen')}</h1>
+  <div class="sub"><span>${esc(longDate(m.date))}${m.time?' · '+esc(m.time)+' Uhr':''}</span>${m.place?`<span>${esc(m.place)}</span>`:''}
+  ${dd===null?'':`<span class="pill ${dd===0?'due':''}">${dd===0?'heute':dd>0?'in '+dd+(dd===1?' Tag':' Tagen'):'vorbei'}</span>`}</div></div>
+  <button class="btn" data-act="edit-meeting" data-id="${esc(m.id)}" aria-label="Treffen bearbeiten">${I.edit}</button></header>
+  ${ps.length?`<div><button class="btn solid" data-act="prep-q" data-id="${esc(m.id)}">${I.plus}Frage vorbereiten</button></div>${ps.map(p=>personPrep(m,p)).join('')}`
+    :`<div class="empty">Noch niemand dabei. Tippe auf den Stift und wähle die Personen aus.</div>`}
+  <section class="sec"><h2>Notizen zum Treffen</h2>
+  <button class="last" data-act="meeting-notes" data-id="${esc(m.id)}">${m.notes?`<span class="v">${esc(m.notes)}</span>`:`<span class="d">Tippe hier und halte nach dem Treffen fest, worüber ihr gesprochen habt.</span>`}</button>
+  ${m.notes&&ps.length?`<div><button class="btn" data-act="meeting-to-last" data-id="${esc(m.id)}">Als „Letztes Gespräch“ bei ${ps.length===1?esc(ps[0].name):'allen '+ps.length+' Personen'} speichern</button></div>`:''}</section>`;
+}
+function personMeetings(p){
+  const up=S.meetings.filter(m=>m.personIds.includes(p.id)&&(daysUntil(m.date)??-1)>=0).sort(byDate);
+  return `<section class="sec"><div class="sec-head"><h2>Treffen</h2><button class="btn" data-act="add-meeting" data-p="${esc(p.id)}">${I.plus}Treffen</button></div>
+  ${up.length?`<div class="list">${up.map(meetingRow).join('')}</div>`:`<div class="empty">Kein Treffen geplant.</div>`}</section>`;
+}
+
 /* ---------- sheets ---------- */
 const root=document.getElementById('sheetRoot');
 let onSave=null,onDel=null;
@@ -514,7 +640,7 @@ function sheetPerson(p,groupId){
     const name=val('f-name');if(!name)return toast('Bitte einen Namen eingeben.');
     const b=val('f-bday'), gid=val('f-grp');
     if(p){p.name=name;p.birthday=b;p.groupId=gid}
-    else{const np={id:uid(),name,birthday:b,groupId:gid,fields:[],questions:[]};S.people.push(np);view={name:'person',id:np.id}}
+    else{const np=norm({people:[{id:uid(),name,birthday:b,groupId:gid}]}).people[0];S.people.push(np);view={name:'person',id:np.id}}
     return true;
   },p?()=>{S.people=S.people.filter(x=>x!==p);view=p.groupId&&grp(p.groupId)?{name:'group',id:p.groupId}:{name:'home'}}:null,
   'Ohne Jahr bekannt? Wähle irgendein Jahr – dann wird nur das Alter falsch angezeigt.');
@@ -565,6 +691,42 @@ function sheetNote(t,nid){
     if(n){n.date=val('f-nd');n.text=text}else t.notes.push({id:uid(),date:val('f-nd'),text});
     return true;
   },n?()=>{t.notes=t.notes.filter(x=>x!==n)}:null);
+}
+function sheetMeeting(m,presetDate,presetPerson){
+  const sel=new Set(m?m.personIds:(presetPerson?[presetPerson]:[]));
+  const gname=p=>p.special?'':((grp(p.groupId)||{}).name||'');
+  const sorted=S.people.slice().sort((a,b)=>(b.special-a.special)||gname(a).localeCompare(gname(b))||a.name.localeCompare(b.name));
+  const list=sorted.length?`<div class="fld"><label>Wer ist dabei?</label><div class="pick-list">${sorted.map(p=>`<label class="pk"><input type="checkbox" name="f-pp" value="${esc(p.id)}" ${sel.has(p.id)?'checked':''}><span class="nm">${esc(p.name)}</span><span class="s">${esc(gname(p))}</span></label>`).join('')}</div></div>`
+    :'<div class="hint">Lege zuerst Personen an, dann kannst du sie hier auswählen.</div>';
+  openSheet(m?'Treffen bearbeiten':'Neues Treffen',
+    fld('f-mt','Titel (optional)',m?m.title:'')
+    +`<div class="two">${fld('f-md','Datum',m?m.date:(presetDate||todayIso()),'date')}${fld('f-mz','Uhrzeit (optional)',m?m.time:'','time')}</div>`
+    +fld('f-mo','Ort (optional)',m?m.place:'')+list,()=>{
+    const date=val('f-md');if(!date)return toast('Bitte ein Datum wählen.');
+    const ids=[...document.querySelectorAll('input[name="f-pp"]:checked')].map(x=>x.value);
+    const d={title:val('f-mt'),date,time:val('f-mz'),place:val('f-mo'),personIds:ids};
+    if(m){
+      if(m.date!==date)S.people.forEach(p=>p.questions.forEach(q=>{if(q.meetingId===m.id&&!q.asked)q.due=date}));
+      Object.assign(m,d);
+    }else{const nm={id:uid(),notes:'',...d};S.meetings.push(nm);view={name:'meeting',id:nm.id}}
+    const p=parseB(date);if(p){calSel=date;calMonth=new Date(p.y,p.m-1,1)}
+    return true;
+  },m?()=>{S.meetings=S.meetings.filter(x=>x!==m);view={name:'calendar'}}:null,
+  m?'Beim Löschen bleiben vorbereitete Fragen bei den Personen erhalten.':'');
+}
+function sheetPrep(m,personId){
+  const ps=m.personIds.map(per).filter(Boolean);if(!ps.length)return;
+  openSheet('Frage vorbereiten',(ps.length>1
+      ?`<div class="fld"><label for="f-pp1">Für wen?</label><select id="f-pp1">${ps.map(p=>`<option value="${esc(p.id)}" ${p.id===personId?'selected':''}>${esc(p.name)}</option>`).join('')}</select></div>`
+      :`<div class="hint">Für ${esc(ps[0].name)}</div>`)+fld('f-q','Frage','','textarea'),()=>{
+    const text=val('f-q');if(!text)return toast('Bitte eine Frage eingeben.');
+    const p=per(ps.length>1?val('f-pp1'):ps[0].id);if(!p)return false;
+    p.questions.push({id:uid(),text,note:'',due:m.date,meetingId:m.id,fav:false,asked:false});
+    toast('Frage bei '+p.name+' gespeichert.');return true;
+  },null,'Die Frage wird bei der Person gespeichert und ist am Tag des Treffens zum Nachfragen fällig.');
+}
+function sheetMeetingNotes(m){
+  openSheet('Notizen zum Treffen',fld('f-mn','Worüber habt ihr gesprochen?',m.notes,'textarea'),()=>{m.notes=val('f-mn');return true},null);
 }
 function sheetST(){
   openSheet('Small-Talk-Fragen',[0,1,2,3,4].map(i=>fld('f-st'+i,'Frage '+(i+1),S.smalltalk[i]||'')).join(''),()=>{
@@ -641,7 +803,7 @@ function demo(){
      questions:[{id:uid(),text:'Wie war die Reise nach Portugal?',fav:true},{id:uid(),text:'Was wünschst du dir für das neue Lebensjahr?',fav:true},{id:uid(),text:'Wie läuft es im neuen Job?',fav:true},{id:uid(),text:'Welches Buch liest du gerade?'}]},
     {id:uid(),name:'Ben Beispiel',groupId:g2.id,birthday:d(9,y-41),fields:[{id:uid(),label:'Kinder',value:'Mia (6), Paul (3)'}],questions:[{id:uid(),text:'Wie geht es dem Knie nach der OP?',fav:true}]}
   );
-  commit();toast('Beispiele geladen – du kannst sie jederzeit löschen.');
+  S=norm(S);commit();toast('Beispiele geladen – du kannst sie jederzeit löschen.');
 }
 
 /* ---------- events ---------- */
@@ -663,6 +825,16 @@ document.addEventListener('click',ev=>{
     case 'edit-f':sheetF(kind,id,b.dataset.f);break;
     case 'demo':demo();break;
     case 'backup':exportBackup();break;
+    case 'calendar':view={name:'calendar'};render();scrollTo(0,0);break;
+    case 'cal-day':calSel=id;render();break;
+    case 'cal-prev':case 'cal-next':{const y=calMonth.getFullYear(),m=calMonth.getMonth()+(a==='cal-next'?1:-1);calMonth=new Date(y,m,1);render();break}
+    case 'cal-today':{const t=today();calMonth=new Date(t.getFullYear(),t.getMonth(),1);calSel=isoOf(t);render();break}
+    case 'add-meeting':sheetMeeting(null,view.name==='calendar'?calSel:null,b.dataset.p);break;
+    case 'open-meeting':view={name:'meeting',id};render();scrollTo(0,0);break;
+    case 'edit-meeting':{const m=mtg(id);if(m)sheetMeeting(m);break}
+    case 'prep-q':{const m=mtg(id);if(m)sheetPrep(m,b.dataset.p);break}
+    case 'meeting-notes':{const m=mtg(id);if(m)sheetMeetingNotes(m);break}
+    case 'meeting-to-last':{const m=mtg(id);if(!m)break;const ps=m.personIds.map(per).filter(Boolean);ps.forEach(p=>{p.lastTalk=m.date;p.lastNote=m.notes});commit();toast('Bei '+ps.map(p=>p.name).join(', ')+' als letztes Gespräch gespeichert.');break}
     case 'edit-st':sheetST();break;
     case 'cheat':view={name:'cheat',id};render();scrollTo(0,0);break;
     case 'open-topic':view={name:'topic',id};render();scrollTo(0,0);break;
